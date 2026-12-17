@@ -28,6 +28,7 @@ def build_dynamic_menu(state: dict[str, Any], chat_id: str) -> dict[str, Any]:
         row1.append({"text": "🛡️ Checar", "callback_data": "act:checar"})
     if "vigia" in mods:
         row1.append({"text": "🌍 Vigiar", "callback_data": "act:vigiar"})
+        row1.append({"text": "📋 Meus vigias", "callback_data": "vg:list"})
     if row1:
         rows.append(row1)
 
@@ -77,6 +78,21 @@ def _save_last_text(ch: dict[str, Any], texto: str) -> str:
 
 def _audio_btn(h: str) -> dict[str, Any]:
     return {"inline_keyboard": [[{"text": "🎧 Ouvir em áudio", "callback_data": f"tts:{h}"}]]}
+
+
+def _send_vigias_list(tg, chat_id: str, ch: dict[str, Any]) -> None:
+    vs = ch.get("vigias") or []
+    if not vs:
+        tg.send_message(chat_id, "📋 Você ainda não está vigiando nada neste chat. Toque em <b>🌍 Vigiar</b> para adicionar.")
+        return
+    linhas = ["📋 <b>Vigiando neste chat:</b>"]
+    rows = []
+    for i, v in enumerate(vs):
+        lbl = v.get("label") or v.get("url") or ""
+        linhas.append(f"{i + 1}. {esc(lbl)}")
+        rows.append([{"text": f"🛑 Parar {i + 1}: {lbl[:28]}", "callback_data": f"vg:del:{i}"}])
+    linhas.append("\nToque em <b>🛑 Parar</b> para remover algum.")
+    tg.send_message(chat_id, "\n".join(linhas), reply_markup={"inline_keyboard": rows[:15]})
 
 
 def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
@@ -159,6 +175,10 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
             ms = ", ".join(c.get("modules") or [])
             linhas.append(f"• <b>{esc(c.get('titulo', cid))}</b> ({cid}) — módulos: <i>{esc(ms)}</i> · vigias: {len(c.get('vigias') or [])}")
         tg.send_message(chat_id, "\n".join(linhas))
+        return
+
+    if cmd in ("/vigias", "/lista"):
+        _send_vigias_list(tg, chat_id, ch)
         return
 
     if cmd == "/vigiar" or acao == "vigiar":
@@ -278,6 +298,19 @@ def _handle_callback(tg, state: dict[str, Any], ch: dict[str, Any], chat_id: str
         ch["modules"] = mods
         txt, kb = _config_menu_ui(ch)
         tg.send_message(chat_id, txt, reply_markup=kb)
+        return
+    if data == "vg:list":
+        tg.answer_callback(cb_id)
+        _send_vigias_list(tg, chat_id, ch)
+        return
+    if data.startswith("vg:del:"):
+        try:
+            idx = int(data.split(":", 2)[2])
+            rem = ch.get("vigias", []).pop(idx)
+            tg.answer_callback(cb_id, f"🛑 Parei: {(rem.get('label') or rem.get('url') or '')[:30]}")
+        except Exception:
+            tg.answer_callback(cb_id, "Já tinha sido removido.")
+        _send_vigias_list(tg, chat_id, ch)
         return
     if data.startswith("vg:rec:"):
         _, _, hs_str, h_ref = data.split(":", 3)
