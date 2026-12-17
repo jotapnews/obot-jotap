@@ -149,6 +149,76 @@ def extrair_menor_preco(url: str) -> float | None:
     return min(vals) if vals else None
 
 
+def url_do_alvo_vigia(alvo: str) -> str:
+    """Aceita URL direta ou frase/tema (converte frase para feed RSS do Google Notícias)."""
+    a = (alvo or "").strip()
+    if re.match(r"^https?://", a, re.I):
+        return a
+    if re.match(r"^www\.[a-z0-9.-]+\.[a-z]{2,}", a, re.I):
+        return "https://" + a
+    q = urllib.parse.quote_plus(f"{a} when:1d")
+    return f"https://news.google.com/rss/search?q={q}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+
+
+def _parse_data_br(data_str: str) -> datetime | None:
+    m = re.search(r"(\d{2})/(\d{2})/(20\d{2})(?:\s+(\d{1,2})h(\d{2}))?", data_str or "")
+    if not m:
+        return None
+    try:
+        return datetime(
+            int(m.group(3)), int(m.group(2)), int(m.group(1)),
+            int(m.group(4) or 12), int(m.group(5) or 0),
+            tzinfo=now_brt().tzinfo,
+        )
+    except ValueError:
+        return None
+
+
+def buscar_recentes_sem_repetir(ch: dict[str, Any], alvo: str, horas: int = 24) -> tuple[str, list[str], list[str]]:
+    """Busca itens recentes (1h ou 24h) pulando tudo o que já foi enviado neste chat. Devolve (mensagem, urls, hashes)."""
+    url = url_do_alvo_vigia(alvo)
+    try:
+        itens = coletar_pagina(url)
+    except Exception as exc:
+        return f"⚠️ Não consegui ler <b>{esc(alvo)}</b> agora ({esc(str(exc)[:80])}).", [], []
+
+    env_urls = set(ch.get("enviados_urls") or [])
+    env_hashes = set(ch.get("enviados_hashes") or [])
+    agora = now_brt()
+    novos: list[tuple[str, str, str, str]] = []
+    urls_ok: list[str] = []
+    hashes_ok: list[str] = []
+
+    for it in itens:
+        if it["link"] in env_urls:
+            continue
+        dt_i = _parse_data_br(it.get("data", ""))
+        if dt_i and (agora - dt_i).total_seconds() > horas * 3600:
+            continue
+        titulo_pt, lang = traduzir_pt(it["titulo"])
+        hc = hash_conteudo(titulo_pt)
+        if hc and hc in env_hashes:
+            continue
+        nota = f" <i>({lang}→pt)</i>" if lang and lang != "pt" else ""
+        novos.append((titulo_pt, it["link"], it.get("data", ""), nota))
+        urls_ok.append(it["link"])
+        if hc:
+            hashes_ok.append(hc)
+            env_hashes.add(hc)
+        env_urls.add(it["link"])
+        if len(novos) >= 5:
+            break
+
+    rot = "última 1 hora" if horas <= 1 else f"últimas {horas} horas"
+    if not novos:
+        return f"🌍 <b>{esc(alvo[:70])}</b> — nada novo ainda não visto nas {rot}.", [], []
+
+    linhas = [f"🌍 <b>Novidades ({rot}) · {esc(alvo[:70])}</b>\n"]
+    for tit, lk, dt_s, nota in novos:
+        linhas.append(f'🆕 <a href="{esc(lk)}"><b>{esc(tit)}</b></a>{nota}' + (f"\n🕒 {esc(dt_s)}" if dt_s else ""))
+    return "\n\n".join(linhas), urls_ok, hashes_ok
+
+
 def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
     """Checa sites/RSS vigiados + alertas de queda de preço deste chat. Silencioso se nada novo."""
     enviados = 0

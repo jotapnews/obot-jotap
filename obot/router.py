@@ -12,7 +12,7 @@ from obot.config import ALL_MODULES, OWNER_ID, TMP_DIR, em_silencio, get_chat_cf
 from obot.mod_biblico import gerar_devocional
 from obot.mod_checar import checar_assunto
 from obot.mod_sherlock import consultar_dossie, extrair_texto_pdf, pente_fino_texto, pente_fino_url
-from obot.mod_vigia import checar_vigias_chat, esc, hash_conteudo, norm
+from obot.mod_vigia import buscar_recentes_sem_repetir, checar_vigias_chat, esc, hash_conteudo, norm, url_do_alvo_vigia
 from obot.mod_youtube import extrair_video_id, resumir_youtube
 
 logger = logging.getLogger(__name__)
@@ -162,15 +162,34 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
         return
 
     if cmd == "/vigiar" or acao == "vigiar":
-        url = (resto if cmd == "/vigiar" else texto).strip()
-        if not re.match(r"^https?://", url, re.I):
-            tg.send_message(chat_id, "🌍 Mande a URL para vigiar (ex.: <code>/vigiar https://site.com/feed/</code>).")
+        alvo = (resto if cmd == "/vigiar" else texto).strip()
+        if not alvo:
+            tg.send_message(chat_id, "🌍 Mande um link (site, RSS, YouTube) ou uma frase/tema para vigiar.")
             return
-        if any(v.get("url", "").rstrip("/").lower() == url.rstrip("/").lower() for v in ch["vigias"]):
-            tg.send_message(chat_id, f"👀 Já estou vigiando <b>{esc(url)}</b> neste grupo.")
+        url_real = url_do_alvo_vigia(alvo)
+        if any(v.get("url", "").rstrip("/").lower() == url_real.rstrip("/").lower() for v in ch["vigias"]):
+            tg.send_message(chat_id, f"👀 Já estou vigiando <b>{esc(alvo)}</b> neste grupo.")
             return
-        ch["vigias"].append({"url": url, "iniciado": False, "vistos": []})
-        tg.send_message(chat_id, f"🌍 Comecei a vigiar: <b>{esc(url)}</b>\nAviso assim que sair novidade real (com tradução automática se vier em outro idioma).")
+        msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo, horas=24)
+        ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
+        ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
+        ch["vigias"].append({"label": alvo, "url": url_real, "iniciado": True, "vistos": u_ok})
+        h_ref = _save_last_text(ch, alvo)
+        kb_vg = {
+            "inline_keyboard": [
+                [
+                    {"text": "⏱ Última 1h (só novos)", "callback_data": f"vg:rec:1:{h_ref}"},
+                    {"text": "⏱ Últimas 24h (só novos)", "callback_data": f"vg:rec:24:{h_ref}"},
+                ]
+            ]
+        }
+        tg.send_message(
+            chat_id,
+            f"🌍 Comecei a vigiar: <b>{esc(alvo)}</b>\n"
+            "Daqui para frente só aviso o que for <b>novo</b> (nunca repito o que já foi enviado).\n\n"
+            + msg_rec,
+            reply_markup=kb_vg,
+        )
         return
 
     if cmd == "/preco":
@@ -254,6 +273,16 @@ def _handle_callback(tg, state: dict[str, Any], ch: dict[str, Any], chat_id: str
         ch["modules"] = mods
         txt, kb = _config_menu_ui(ch)
         tg.send_message(chat_id, txt, reply_markup=kb)
+        return
+    if data.startswith("vg:rec:"):
+        _, _, hs_str, h_ref = data.split(":", 3)
+        alvo = (ch.get("ultimos_textos") or {}).get(h_ref, "")
+        tg.answer_callback(cb_id, "Buscando novidades…")
+        if alvo:
+            msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo, horas=int(hs_str))
+            ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
+            ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
+            tg.send_message(chat_id, msg_rec)
         return
     if data.startswith("act:"):
         op = data.split(":", 1)[1]
