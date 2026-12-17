@@ -127,3 +127,65 @@ def ask_ai(system_prompt: str, user_prompt: str, fallback: str = "") -> str:
         except Exception as exc:
             logger.warning("IA Camada 2B (OpenRouter) falhou: %s", exc)
     return fallback
+
+
+def ask_vision(image_bytes: bytes, prompt: str, mime: str = "image/jpeg") -> str:
+    """Analisa foto/print encaminhado (Gemini Vision ou Groq/OpenRouter Vision, 100% na nuvem)."""
+    import base64
+
+    b64 = base64.b64encode(image_bytes).decode("ascii")
+    if GEMINI_API_KEY:
+        for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
+            payload = {
+                "contents": [
+                    {
+                        "role": "user",
+                        "parts": [
+                            {"text": prompt},
+                            {"inline_data": {"mime_type": mime, "data": b64}},
+                        ],
+                    }
+                ],
+                "generationConfig": {"temperature": 0.4, "maxOutputTokens": 4096},
+            }
+            try:
+                r = requests.post(url, json=payload, timeout=45)
+                if r.status_code == 200:
+                    parts = ((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+                    txt = "".join(p.get("text", "") for p in parts).strip()
+                    if txt:
+                        return txt
+            except Exception as exc:
+                logger.warning("Gemini Vision (%s) falhou: %s", model, exc)
+
+    if OPENROUTER_API_KEY:
+        try:
+            r = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"},
+                json={
+                    "model": "google/gemma-3-27b-it:free",
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": [
+                                {"type": "text", "text": prompt},
+                                {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+                            ],
+                        }
+                    ],
+                },
+                timeout=45,
+            )
+            if r.status_code == 200:
+                txt = ((r.json().get("choices") or [{}])[0].get("message") or {}).get("content", "").strip()
+                if txt:
+                    return txt
+        except Exception as exc:
+            logger.warning("OpenRouter Vision falhou: %s", exc)
+
+    return (
+        "📸 Recebi a imagem! Para ler prints e fotos automaticamente na nuvem, adicione também o secret "
+        "<code>GEMINI_API_KEY</code> (grátis no Google AI Studio) ou <code>OPENROUTER_API_KEY</code> no GitHub."
+    )

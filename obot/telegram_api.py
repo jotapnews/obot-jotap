@@ -129,6 +129,27 @@ class TelegramBot:
     def delete_message(self, chat_id: str | int, message_id: int) -> dict[str, Any]:
         return self._call("deleteMessage", {"chat_id": str(chat_id), "message_id": int(message_id)})
 
+    def edit_message(
+        self,
+        chat_id: str | int,
+        message_id: int,
+        text: str,
+        reply_markup: dict[str, Any] | None = None,
+        parse_mode: str | None = "HTML",
+        disable_preview: bool = True,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "chat_id": str(chat_id),
+            "message_id": int(message_id),
+            "text": text[:3950],
+            "disable_web_page_preview": disable_preview,
+        }
+        if parse_mode:
+            payload["parse_mode"] = parse_mode
+        if reply_markup is not None:
+            payload["reply_markup"] = reply_markup
+        return self._call("editMessageText", payload)
+
     def download_file(self, file_id: str, dest: Path) -> Path | None:
         info = self._call("getFile", {"file_id": file_id})
         fpath = (info.get("result") or {}).get("file_path")

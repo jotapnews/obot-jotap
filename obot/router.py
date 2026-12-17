@@ -7,12 +7,21 @@ import logging
 import re
 from typing import Any
 
+from obot.ai_engine import ask_ai, ask_vision
 from obot.audio_engine import gerar_audio_tts, transcrever_e_resumir_audio
-from obot.config import ALL_MODULES, OWNER_ID, TMP_DIR, em_silencio, get_chat_cfg
+from obot.config import ALL_MODULES, OWNER_ID, TMP_DIR, em_silencio, get_chat_cfg, now_brt
 from obot.mod_biblico import gerar_devocional
 from obot.mod_checar import checar_assunto
 from obot.mod_sherlock import consultar_dossie, extrair_texto_pdf, pente_fino_texto, pente_fino_url
-from obot.mod_vigia import buscar_recentes_sem_repetir, checar_vigias_chat, esc, hash_conteudo, norm, url_do_alvo_vigia
+from obot.mod_vigia import (
+    buscar_recentes_sem_repetir,
+    checar_vigias_chat,
+    esc,
+    hash_conteudo,
+    norm,
+    separar_filtro,
+    url_do_alvo_vigia,
+)
 from obot.mod_youtube import extrair_video_id, resumir_youtube
 
 logger = logging.getLogger(__name__)
@@ -47,7 +56,10 @@ def build_dynamic_menu(state: dict[str, Any], chat_id: str) -> dict[str, Any]:
     if row3:
         rows.append(row3)
 
-    rows.append([{"text": "⚙️ Configurar grupo", "callback_data": "cfg:menu"}])
+    rows.append([
+        {"text": "📻 Rádio Áudio", "callback_data": "act:radio"},
+        {"text": "⚙️ Configurar grupo", "callback_data": "cfg:menu"},
+    ])
     return {"inline_keyboard": rows}
 
 
@@ -71,7 +83,7 @@ def _save_last_text(ch: dict[str, Any], texto: str) -> str:
     h = hashlib.sha1((texto or "")[:200].encode("utf-8")).hexdigest()[:8]
     ult = ch.setdefault("ultimos_textos", {})
     ult[h] = texto[:2600]
-    for k in list(ult)[:-20]:
+    for k in list(ult)[:-30]:
         ult.pop(k, None)
     return h
 
@@ -80,34 +92,120 @@ def _audio_btn(h: str) -> dict[str, Any]:
     return {"inline_keyboard": [[{"text": "🎧 Ouvir em áudio", "callback_data": f"tts:{h}"}]]}
 
 
-def _send_vigias_list(tg, chat_id: str, ch: dict[str, Any]) -> None:
+def _result_btns(ch: dict[str, Any], h: str, alvo_vigiar: str = "") -> dict[str, Any]:
+    row = [{"text": "🎧 Ouvir em áudio", "callback_data": f"tts:{h}"}]
+    alvo = (alvo_vigiar or "").strip()
+    if alvo and "vigia" in (ch.get("modules") or []):
+        h_vg = _save_last_text(ch, alvo)
+        row.append({"text": "👀 Vigiar isso", "callback_data": f"vg:add:{h_vg}"})
+    return {"inline_keyboard": [row]}
+
+
+def _vigias_list_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
     vs = ch.get("vigias") or []
     if not vs:
-        tg.send_message(chat_id, "📋 Você ainda não está vigiando nada neste chat. Toque em <b>🌍 Vigiar</b> para adicionar.")
-        return
+        return "📋 Você ainda não está vigiando nada neste chat. Toque em <b>🌍 Vigiar</b> para adicionar.", None
     linhas = ["📋 <b>Vigiando neste chat:</b>"]
     rows = []
     for i, v in enumerate(vs):
         lbl = v.get("label") or v.get("url") or ""
-        linhas.append(f"{i + 1}. {esc(lbl)}")
+        flt = (v.get("filtro") or "").strip()
+        extra = f" <i>(filtro: {esc(flt)})</i>" if flt else ""
+        linhas.append(f"{i + 1}. {esc(lbl)}{extra}")
         rows.append([{"text": f"🛑 Parar {i + 1}: {lbl[:28]}", "callback_data": f"vg:del:{i}"}])
     linhas.append("\nToque em <b>🛑 Parar</b> para remover algum.")
-    tg.send_message(chat_id, "\n".join(linhas), reply_markup={"inline_keyboard": rows[:15]})
+    return "\n".join(linhas), {"inline_keyboard": rows[:15]}
+
+
+def _send_vigias_list(tg, chat_id: str, ch: dict[str, Any], edit_msg_id: int | None = None) -> None:
+    txt, kb = _vigias_list_ui(ch)
+    if edit_msg_id and hasattr(tg, "edit_message"):
+        tg.edit_message(chat_id, edit_msg_id, txt, reply_markup=kb)
+    else:
+        tg.send_message(chat_id, txt, reply_markup=kb)
+
+
+def _ativar_vigia(tg, chat_id: str, ch: dict[str, Any], alvo_raw: str) -> None:
+    alvo_base, filtro = separar_filtro(alvo_raw)
+    if not alvo_base:
+        tg.send_message(chat_id, "🌍 Mande um link (site, RSS, YouTube) ou uma frase/tema.\n💡 Dica: use <code>| palavra</code> para filtrar só o que interessa.")
+        return
+    url_real = url_do_alvo_vigia(alvo_base)
+    h_ref = _save_last_text(ch, alvo_raw.strip())
+    kb_vg = {
+        "inline_keyboard": [
+            [
+                {"text": "⏱ Última 1h (só novos)", "callback_data": f"vg:rec:1:{h_ref}"},
+                {"text": "⏱ Últimas 24h (só novos)", "callback_data": f"vg:rec:24:{h_ref}"},
+            ]
+        ]
+    }
+    chave_nova = (url_real.rstrip("/").lower(), norm(filtro))
+    if any((v.get("url", "").rstrip("/").lower(), norm(v.get("filtro", ""))) == chave_nova for v in ch["vigias"]):
+        tg.send_message(
+            chat_id,
+            f"👀 Já estou vigiando <b>{esc(alvo_raw.strip())}</b> neste grupo.\n"
+            "Quer conferir o que saiu agora (sem repetir o que você já viu)?",
+            reply_markup=kb_vg,
+        )
+        return
+    msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo_base, horas=24, filtro=filtro)
+    ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
+    ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
+    ch["vigias"].append({"label": alvo_base, "url": url_real, "filtro": filtro, "iniciado": True, "vistos": u_ok})
+    tag_f = f"\n🎯 Filtro ativo: <b>{esc(filtro)}</b>" if filtro else ""
+    tg.send_message(
+        chat_id,
+        f"🌍 Comecei a vigiar: <b>{esc(alvo_base)}</b>{tag_f}\n"
+        "Daqui para frente só aviso o que for <b>novo</b> (nunca repito o que já foi enviado).\n\n"
+        + msg_rec,
+        reply_markup=kb_vg,
+    )
+
+
+def _enviar_radio_diario(tg, chat_id: str, ch: dict[str, Any]) -> None:
+    hoje = now_brt().strftime("%Y-%m-%d")
+    novs = ch.get("novidades_hoje") if ch.get("novidades_dia") == hoje else []
+    if not novs:
+        tg.send_message(
+            chat_id,
+            "📻 <b>Rádio obot.jotap</b>\nAinda não entrou nenhuma novidade hoje neste chat.\n"
+            "Adicione sites ou temas em <b>🌍 Vigiar</b> que eu monto o resumo falado do dia!",
+        )
+        return
+    lista_txt = "\n".join(f"- {n}" for n in novs[:15])
+    roteiro = ask_ai(
+        f"Faça um boletim falado de rádio em português do Brasil (máx. 120 palavras, tom jornalístico natural e direto, "
+        f"sem emojis e sem markdown) resumindo as novidades de hoje ({hoje}):\n{lista_txt}",
+        max_tokens=320,
+    )
+    if not roteiro:
+        roteiro = f"Boletim da Rádio obot jotap com as principais novidades de hoje. " + ". ".join(novs[:8]) + "."
+    mp3 = gerar_audio_tts(roteiro)
+    if mp3:
+        try:
+            tg.send_voice(chat_id, mp3, caption=f"📻 Rádio obot.jotap · Resumo de hoje ({len(novs)} novidades)")
+        finally:
+            mp3.unlink(missing_ok=True)
+    else:
+        tg.send_message(chat_id, f"📻 <b>Rádio obot.jotap · Resumo de hoje</b>\n\n{esc(roteiro)}")
 
 
 def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
     cb = upd.get("callback_query")
     msg = upd.get("message")
     if cb:
-        chat = cb.get("message", {}).get("chat", {})
+        cb_msg = cb.get("message") or {}
+        chat = cb_msg.get("chat", {})
         chat_id = str(chat.get("id", ""))
+        msg_id = cb_msg.get("message_id")
         uid = int(cb.get("from", {}).get("id", 0))
         ch = get_chat_cfg(state, chat_id, chat.get("title") or chat.get("first_name") or "")
         if uid == OWNER_ID and not ch["autorizado"]:
             ch["autorizado"] = True
         if not ch["autorizado"]:
             return
-        _handle_callback(tg, state, ch, chat_id, uid, cb["id"], cb.get("data", ""))
+        _handle_callback(tg, state, ch, chat_id, uid, cb["id"], cb.get("data", ""), msg_id=msg_id)
         return
 
     if not msg:
@@ -138,7 +236,31 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
                 txt_pdf = extrair_texto_pdf(dest)
                 resp = pente_fino_texto(txt_pdf, doc.get("file_name", "PDF"), state)
                 h = _save_last_text(ch, resp)
-                tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+                tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h))
+            finally:
+                dest.unlink(missing_ok=True)
+        return
+
+    # 1b. Foto/Print encaminhado -> Sherlock Visão (leitura e análise de print/documento)
+    photos = msg.get("photo")
+    if photos and "sherlock" in mods:
+        tg.send_message(chat_id, "🖼️ Recebi a imagem! Fazendo o pente fino do Sherlock…", touch_menu=False)
+        best = photos[-1]
+        dest = TMP_DIR / f"img_{best['file_unique_id']}.jpg"
+        if tg.download_file(best["file_id"], dest):
+            try:
+                cap = (msg.get("caption") or "").strip()
+                extra_cap = f"\nPergunta/contexto do usuário: {cap}" if cap else ""
+                analise = ask_vision(
+                    dest.read_bytes(),
+                    "Você é o detetive Sherlock. Leia todo o texto desta imagem/print e explique em português claro e direto:\n"
+                    "1) O que a imagem mostra\n"
+                    "2) Valores, datas, nomes ou números importantes\n"
+                    "3) Pontos de atenção ou algo fora do comum (se houver)." + extra_cap,
+                )
+                resp = f"🕵️ <b>SHERLOCK · Leitura de Imagem</b>\n\n{esc(analise)}"
+                h = _save_last_text(ch, resp)
+                tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h))
             finally:
                 dest.unlink(missing_ok=True)
         return
@@ -181,40 +303,13 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
         _send_vigias_list(tg, chat_id, ch)
         return
 
+    if cmd == "/radio":
+        _enviar_radio_diario(tg, chat_id, ch)
+        return
+
     if cmd == "/vigiar" or acao == "vigiar":
         alvo = (resto if cmd == "/vigiar" else texto).strip()
-        if not alvo:
-            tg.send_message(chat_id, "🌍 Mande um link (site, RSS, YouTube) ou uma frase/tema para vigiar.")
-            return
-        url_real = url_do_alvo_vigia(alvo)
-        h_ref = _save_last_text(ch, alvo)
-        kb_vg = {
-            "inline_keyboard": [
-                [
-                    {"text": "⏱ Última 1h (só novos)", "callback_data": f"vg:rec:1:{h_ref}"},
-                    {"text": "⏱ Últimas 24h (só novos)", "callback_data": f"vg:rec:24:{h_ref}"},
-                ]
-            ]
-        }
-        if any(v.get("url", "").rstrip("/").lower() == url_real.rstrip("/").lower() for v in ch["vigias"]):
-            tg.send_message(
-                chat_id,
-                f"👀 Já estou vigiando <b>{esc(alvo)}</b> neste grupo.\n"
-                "Quer conferir o que saiu agora (sem repetir o que você já viu)?",
-                reply_markup=kb_vg,
-            )
-            return
-        msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo, horas=24)
-        ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
-        ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
-        ch["vigias"].append({"label": alvo, "url": url_real, "iniciado": True, "vistos": u_ok})
-        tg.send_message(
-            chat_id,
-            f"🌍 Comecei a vigiar: <b>{esc(alvo)}</b>\n"
-            "Daqui para frente só aviso o que for <b>novo</b> (nunca repito o que já foi enviado).\n\n"
-            + msg_rec,
-            reply_markup=kb_vg,
-        )
+        _ativar_vigia(tg, chat_id, ch, alvo)
         return
 
     if cmd == "/preco":
@@ -249,31 +344,40 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
         alvo_q = (resto if cmd == "/checar" else texto).strip()
         resp = pente_fino_url(alvo_q, state) if re.match(r"^https?://\S+$", alvo_q, re.I) else checar_assunto(alvo_q)
         h = _save_last_text(ch, resp)
-        tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+        tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h, alvo_vigiar=alvo_q))
         return
 
     if cmd == "/youtube" or acao == "youtube" or (extrair_video_id(texto) and "youtube" in mods):
         alvo_u = (resto if cmd == "/youtube" else texto).strip()
         resp = resumir_youtube(alvo_u)
         h = _save_last_text(ch, resp)
-        tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+        tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h, alvo_vigiar=alvo_u))
         return
 
     if cmd == "/sherlock" or acao == "sherlock" or (re.match(r"^https?://\S+$", texto, re.I) and "sherlock" in mods):
         alvo_u = (resto if cmd == "/sherlock" else texto).strip()
         resp = pente_fino_url(alvo_u, state)
         h = _save_last_text(ch, resp)
-        tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+        tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h, alvo_vigiar=alvo_u))
         return
 
     if privado and not cmd and "checar" in mods:
         resp = checar_assunto(texto)
         h = _save_last_text(ch, resp)
-        tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+        tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h, alvo_vigiar=texto))
         return
 
 
-def _handle_callback(tg, state: dict[str, Any], ch: dict[str, Any], chat_id: str, uid: int, cb_id: str, data: str) -> None:
+def _handle_callback(
+    tg,
+    state: dict[str, Any],
+    ch: dict[str, Any],
+    chat_id: str,
+    uid: int,
+    cb_id: str,
+    data: str,
+    msg_id: int | None = None,
+) -> None:
     if data == "cfg:menu":
         tg.answer_callback(cb_id)
         txt, kb = _config_menu_ui(ch)
@@ -284,7 +388,10 @@ def _handle_callback(tg, state: dict[str, Any], ch: dict[str, Any], chat_id: str
         sil["ativo"] = not bool(sil.get("ativo", True))
         tg.answer_callback(cb_id, "🌙 Silêncio atualizado!")
         txt, kb = _config_menu_ui(ch)
-        tg.send_message(chat_id, txt, reply_markup=kb)
+        if msg_id and hasattr(tg, "edit_message"):
+            tg.edit_message(chat_id, msg_id, txt, reply_markup=kb)
+        else:
+            tg.send_message(chat_id, txt, reply_markup=kb)
         return
     if data.startswith("cfg:mod:"):
         mod = data.split(":", 2)[2]
@@ -297,7 +404,10 @@ def _handle_callback(tg, state: dict[str, Any], ch: dict[str, Any], chat_id: str
             tg.answer_callback(cb_id, f"✅ {mod} ligado")
         ch["modules"] = mods
         txt, kb = _config_menu_ui(ch)
-        tg.send_message(chat_id, txt, reply_markup=kb)
+        if msg_id and hasattr(tg, "edit_message"):
+            tg.edit_message(chat_id, msg_id, txt, reply_markup=kb)
+        else:
+            tg.send_message(chat_id, txt, reply_markup=kb)
         return
     if data == "vg:list":
         tg.answer_callback(cb_id)
@@ -310,7 +420,16 @@ def _handle_callback(tg, state: dict[str, Any], ch: dict[str, Any], chat_id: str
             tg.answer_callback(cb_id, f"🛑 Parei: {(rem.get('label') or rem.get('url') or '')[:30]}")
         except Exception:
             tg.answer_callback(cb_id, "Já tinha sido removido.")
-        _send_vigias_list(tg, chat_id, ch)
+        _send_vigias_list(tg, chat_id, ch, edit_msg_id=msg_id)
+        return
+    if data.startswith("vg:add:"):
+        h_vg = data.split(":", 2)[2]
+        alvo = (ch.get("ultimos_textos") or {}).get(h_vg, "")
+        if not alvo:
+            tg.answer_callback(cb_id, "Link expirado, mande em 🌍 Vigiar.")
+            return
+        tg.answer_callback(cb_id, "👀 Adicionando aos vigias…")
+        _ativar_vigia(tg, chat_id, ch, alvo)
         return
     if data.startswith("vg:rec:"):
         _, _, hs_str, h_ref = data.split(":", 3)
@@ -324,6 +443,10 @@ def _handle_callback(tg, state: dict[str, Any], ch: dict[str, Any], chat_id: str
         return
     if data.startswith("act:"):
         op = data.split(":", 1)[1]
+        if op == "radio":
+            tg.answer_callback(cb_id, "📻 Preparando Rádio obot.jotap…")
+            _enviar_radio_diario(tg, chat_id, ch)
+            return
         tg.answer_callback(cb_id)
         if op == "biblico":
             resp = gerar_devocional(perfil="jeff")
@@ -333,8 +456,8 @@ def _handle_callback(tg, state: dict[str, Any], ch: dict[str, Any], chat_id: str
         ch.setdefault("aguardando", {})[str(uid)] = op
         perguntas = {
             "checar": "🛡️ O que você quer checar? Pode escrever normal, como numa conversa.",
-            "vigiar": "🌍 Mande o link do site, RSS ou Google Notícias que quer vigiar.",
-            "sherlock": "🕵️ Mande o link de qualquer página/PDF (ou encaminhe um arquivo PDF) para o pente fino.",
+            "vigiar": "🌍 Mande o link (site, RSS, YouTube) ou uma frase/tema.\n💡 Opcional: filtre com <code>| palavra</code> (ex.: <code>https://site.com | promoção</code>).",
+            "sherlock": "🕵️ Mande um link, encaminhe um PDF ou envie um print/foto para o pente fino.",
             "dossie": "🗂️ Qual nome ou empresa você quer consultar no Dossiê?",
             "youtube": "🎥 Cole o link do vídeo do YouTube para eu resumir com minutagem.",
         }

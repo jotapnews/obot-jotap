@@ -149,9 +149,39 @@ def extrair_menor_preco(url: str) -> float | None:
     return min(vals) if vals else None
 
 
+def separar_filtro(alvo: str) -> tuple[str, str]:
+    """Separa 'site/tema | palavra-chave' em (alvo, filtro)."""
+    txt = (alvo or "").strip()
+    if "|" not in txt:
+        return txt, ""
+    parte_alvo, _, parte_filtro = txt.partition("|")
+    return parte_alvo.strip(), parte_filtro.strip()
+
+
+def _bate_filtro(texto: str, filtro: str) -> bool:
+    f = norm(filtro)
+    if not f:
+        return True
+    t = norm(texto)
+    return all(tok in t for tok in f.split() if tok)
+
+
+def registrar_novidade_dia(ch: dict[str, Any], titulo: str, fonte: str = "") -> None:
+    """Registra novidades reais de hoje para o resumo falado da Rádio obot.jotap."""
+    hoje = now_brt().strftime("%Y-%m-%d")
+    if ch.get("novidades_dia") != hoje:
+        ch["novidades_dia"] = hoje
+        ch["novidades_hoje"] = []
+    item = f"{fonte}: {titulo}" if fonte else titulo
+    lst = ch.setdefault("novidades_hoje", [])
+    if item not in lst:
+        lst.append(item[:220])
+        ch["novidades_hoje"] = lst[-25:]
+
+
 def url_do_alvo_vigia(alvo: str) -> str:
     """Aceita URL direta ou frase/tema (converte frase para feed RSS do Google Notícias)."""
-    a = (alvo or "").strip()
+    a, _ = separar_filtro(alvo)
     if re.match(r"^https?://", a, re.I):
         return a
     if re.match(r"^www\.[a-z0-9.-]+\.[a-z]{2,}", a, re.I):
@@ -174,13 +204,15 @@ def _parse_data_br(data_str: str) -> datetime | None:
         return None
 
 
-def buscar_recentes_sem_repetir(ch: dict[str, Any], alvo: str, horas: int = 24) -> tuple[str, list[str], list[str]]:
+def buscar_recentes_sem_repetir(ch: dict[str, Any], alvo: str, horas: int = 24, filtro: str = "") -> tuple[str, list[str], list[str]]:
     """Busca itens recentes (1h ou 24h) pulando tudo o que já foi enviado neste chat. Devolve (mensagem, urls, hashes)."""
-    url = url_do_alvo_vigia(alvo)
+    alvo_base, filtro_auto = separar_filtro(alvo)
+    filtro_ef = (filtro or filtro_auto).strip()
+    url = url_do_alvo_vigia(alvo_base)
     try:
         itens = coletar_pagina(url)
     except Exception as exc:
-        return f"⚠️ Não consegui ler <b>{esc(alvo)}</b> agora ({esc(str(exc)[:80])}).", [], []
+        return f"⚠️ Não consegui ler <b>{esc(alvo_base)}</b> agora ({esc(str(exc)[:80])}).", [], []
 
     env_urls = set(ch.get("enviados_urls") or [])
     env_hashes = set(ch.get("enviados_hashes") or [])
@@ -196,11 +228,14 @@ def buscar_recentes_sem_repetir(ch: dict[str, Any], alvo: str, horas: int = 24) 
         if dt_i and (agora - dt_i).total_seconds() > horas * 3600:
             continue
         titulo_pt, lang = traduzir_pt(it["titulo"])
+        if not _bate_filtro(titulo_pt, filtro_ef):
+            continue
         hc = hash_conteudo(titulo_pt)
         if hc and hc in env_hashes:
             continue
         nota = f" <i>({lang}→pt)</i>" if lang and lang != "pt" else ""
         novos.append((titulo_pt, it["link"], it.get("data", ""), nota))
+        registrar_novidade_dia(ch, titulo_pt, alvo_base[:40])
         urls_ok.append(it["link"])
         if hc:
             hashes_ok.append(hc)
@@ -210,10 +245,11 @@ def buscar_recentes_sem_repetir(ch: dict[str, Any], alvo: str, horas: int = 24) 
             break
 
     rot = "última 1 hora" if horas <= 1 else f"últimas {horas} horas"
+    tag_f = f" · filtro: <i>{esc(filtro_ef)}</i>" if filtro_ef else ""
     if not novos:
-        return f"🌍 <b>{esc(alvo[:70])}</b> — nada novo ainda não visto nas {rot}.", [], []
+        return f"🌍 <b>{esc(alvo_base[:70])}</b>{tag_f} — nada novo ainda não visto nas {rot}.", [], []
 
-    linhas = [f"🌍 <b>Novidades ({rot}) · {esc(alvo[:70])}</b>\n"]
+    linhas = [f"🌍 <b>Novidades ({rot}) · {esc(alvo_base[:70])}</b>{tag_f}\n"]
     for tit, lk, dt_s, nota in novos:
         linhas.append(f'🆕 <a href="{esc(lk)}"><b>{esc(tit)}</b></a>{nota}' + (f"\n🕒 {esc(dt_s)}" if dt_s else ""))
     return "\n\n".join(linhas), urls_ok, hashes_ok
@@ -230,6 +266,7 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
         url = v.get("url", "")
         if not url:
             continue
+        filtro = (v.get("filtro") or "").strip()
         try:
             itens = coletar_pagina(url)
         except Exception as exc:
@@ -243,6 +280,8 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
         novos = [it for it in itens if it["link"] not in vistos and it["link"] not in env_urls]
         for it in novos[:4]:
             titulo_pt, lang = traduzir_pt(it["titulo"])
+            if not _bate_filtro(titulo_pt, filtro):
+                continue
             if any(w and w in norm(titulo_pt) for w in ignorar):
                 continue
             hc = hash_conteudo(titulo_pt)
@@ -265,6 +304,7 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
                 ]
             }
             ch.setdefault("ultimos_textos", {})[hc] = titulo_pt
+            registrar_novidade_dia(ch, titulo_pt, site)
             tg.send_message(chat_id, msg, reply_markup=kb, disable_preview=False)
             env_urls.add(it["link"])
             if hc:
