@@ -167,13 +167,6 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
             tg.send_message(chat_id, "🌍 Mande um link (site, RSS, YouTube) ou uma frase/tema para vigiar.")
             return
         url_real = url_do_alvo_vigia(alvo)
-        if any(v.get("url", "").rstrip("/").lower() == url_real.rstrip("/").lower() for v in ch["vigias"]):
-            tg.send_message(chat_id, f"👀 Já estou vigiando <b>{esc(alvo)}</b> neste grupo.")
-            return
-        msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo, horas=24)
-        ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
-        ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
-        ch["vigias"].append({"label": alvo, "url": url_real, "iniciado": True, "vistos": u_ok})
         h_ref = _save_last_text(ch, alvo)
         kb_vg = {
             "inline_keyboard": [
@@ -183,6 +176,18 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
                 ]
             ]
         }
+        if any(v.get("url", "").rstrip("/").lower() == url_real.rstrip("/").lower() for v in ch["vigias"]):
+            tg.send_message(
+                chat_id,
+                f"👀 Já estou vigiando <b>{esc(alvo)}</b> neste grupo.\n"
+                "Quer conferir o que saiu agora (sem repetir o que você já viu)?",
+                reply_markup=kb_vg,
+            )
+            return
+        msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo, horas=24)
+        ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
+        ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
+        ch["vigias"].append({"label": alvo, "url": url_real, "iniciado": True, "vistos": u_ok})
         tg.send_message(
             chat_id,
             f"🌍 Comecei a vigiar: <b>{esc(alvo)}</b>\n"
