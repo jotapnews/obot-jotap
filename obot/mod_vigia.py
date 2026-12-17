@@ -88,51 +88,110 @@ def _parse_feed(xml_txt: str) -> list[dict[str, str]]:
     return out
 
 
+def _coletar_via_jina(url: str) -> list[dict[str, str]]:
+    """Alternativa open-source gratuita (Jina Reader) quando o site bloqueia ou exige JS."""
+    raw_md = fetch_text("https://r.jina.ai/" + url, timeout=22)
+    out: list[dict[str, str]] = []
+    vistos: set[str] = set()
+    for tit, lk in re.findall(r"\[([^\]]{15,180})\]\((https?://[^)\s]+)\)", raw_md):
+        titulo = re.sub(r"\s+", " ", tit).strip()
+        if re.search(r"^(leia mais|saiba mais|ver mais|acessar|clique aqui|image|imagem)", titulo, re.I):
+            continue
+        if re.search(r"/privacidade|/contato|/login|/cadastro|\.(?:png|jpg|jpeg|svg|gif|webp)(?:\?|$)", lk, re.I):
+            continue
+        if lk in vistos:
+            continue
+        vistos.add(lk)
+        out.append({"titulo": titulo[:180], "link": lk, "data": ""})
+        if len(out) >= 20:
+            break
+    return out
+
+
+def _coletar_via_google_news_site(url: str) -> list[dict[str, str]]:
+    """Terceira alternativa gratuita: busca matérias recentes daquele domínio no Google Notícias RSS."""
+    dom = urllib.parse.urlsplit(url).netloc.replace("www.", "")
+    if not dom:
+        return []
+    q = urllib.parse.quote_plus(f"site:{dom}")
+    return _parse_feed(fetch_text(f"https://news.google.com/rss/search?q={q}&hl=pt-BR&gl=BR&ceid=BR:pt-419", timeout=15))
+
+
 def coletar_pagina(url: str) -> list[dict[str, str]]:
-    """Coleta matérias/posts de qualquer site, canal do YouTube, feed RSS/Atom ou busca do Google Notícias."""
+    """Coleta matérias/posts de qualquer site, canal do YouTube, feed RSS/Atom ou Google Notícias, com fallbacks automáticos."""
     sp = urllib.parse.urlsplit(url)
     if "news.google.com" in sp.netloc.lower() and sp.path.startswith("/search"):
         rss_url = urllib.parse.urlunsplit((sp.scheme, sp.netloc, "/rss" + sp.path, sp.query, ""))
         return _parse_feed(fetch_text(rss_url))
     if "youtube.com" in sp.netloc.lower() and re.search(r"/(?:@|channel/|c/)", sp.path, re.I):
-        from obot.mod_youtube import canal_youtube_rss
-        rss_yt = canal_youtube_rss(url)
-        if rss_yt:
-            return _parse_feed(fetch_text(rss_yt))
+        from obot.mod_youtube import coletar_canal_youtube
+        vids = coletar_canal_youtube(url)
+        if vids:
+            return vids
+        raise RuntimeError("Canal do YouTube indisponível em todas as fontes alternativas no momento")
 
-    raw = fetch_text(url)
-    if re.match(r"^\s*(?:<\?xml|<rss\b|<feed\b)", raw[:300], re.I):
-        return _parse_feed(raw)
+    raw = ""
+    erro_primario: Exception | None = None
+    try:
+        raw = fetch_text(url)
+    except Exception as exc:
+        erro_primario = exc
 
-    # Tenta descobrir feed RSS da página inicial
-    if not sp.path.strip("/"):
-        f = re.search(r'<link[^>]+type=["\']application/rss\+xml["\'][^>]+href=["\']([^"\']+)', raw, re.I)
-        if f:
-            try:
-                feed_items = _parse_feed(fetch_text(urllib.parse.urljoin(url, f.group(1))))
-                if feed_items:
-                    return feed_items
-            except Exception:
-                pass
-
-    # Fallback HTML limpo (ignora menus fixos, transparência, login, redes sociais)
-    raw_clean = re.sub(r"<(script|style|noscript)\b.*?</\1>", " ", raw, flags=re.S | re.I)
     out: list[dict[str, str]] = []
-    vistos: set[str] = set()
-    for href, txt in re.findall(r'<a\b[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', raw_clean, re.S | re.I):
-        titulo = clean_html(txt)
-        if len(titulo) < 20 or re.search(r"^(leia mais|saiba mais|ver mais|acessar|clique aqui)", titulo, re.I):
-            continue
-        link = urllib.parse.urljoin(url, href)
-        if re.search(r"/transparencia/|/servicos/|/secretarias/|/privacidade|/contato|/login|/cadastro|/turismo/|/galeria", link, re.I):
-            continue
-        if link in vistos:
-            continue
-        vistos.add(link)
-        out.append({"titulo": titulo[:180], "link": link, "data": ""})
-        if len(out) >= 25:
-            break
-    return out
+    if raw:
+        if re.match(r"^\s*(?:<\?xml|<rss\b|<feed\b)", raw[:300], re.I):
+            out = _parse_feed(raw)
+        else:
+            # Tenta descobrir feed RSS da página inicial
+            if not sp.path.strip("/"):
+                f = re.search(r'<link[^>]+type=["\']application/rss\+xml["\'][^>]+href=["\']([^"\']+)', raw, re.I)
+                if f:
+                    try:
+                        feed_items = _parse_feed(fetch_text(urllib.parse.urljoin(url, f.group(1))))
+                        if feed_items:
+                            return feed_items
+                    except Exception:
+                        pass
+
+            # Fallback HTML limpo (ignora menus fixos, transparência, login, redes sociais)
+            raw_clean = re.sub(r"<(script|style|noscript)\b.*?</\1>", " ", raw, flags=re.S | re.I)
+            vistos: set[str] = set()
+            for href, txt in re.findall(r'<a\b[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', raw_clean, re.S | re.I):
+                titulo = clean_html(txt)
+                if len(titulo) < 20 or re.search(r"^(leia mais|saiba mais|ver mais|acessar|clique aqui)", titulo, re.I):
+                    continue
+                link = urllib.parse.urljoin(url, href)
+                if re.search(r"/transparencia/|/servicos/|/secretarias/|/privacidade|/contato|/login|/cadastro|/turismo/|/galeria", link, re.I):
+                    continue
+                if link in vistos:
+                    continue
+                vistos.add(link)
+                out.append({"titulo": titulo[:180], "link": link, "data": ""})
+                if len(out) >= 25:
+                    break
+
+    if out:
+        return out
+
+    # Alternativa 2 (open-source): Jina Reader (resolve bloqueios 403/503 e sites em JS)
+    try:
+        out_jina = _coletar_via_jina(url)
+        if out_jina:
+            return out_jina
+    except Exception:
+        pass
+
+    # Alternativa 3 (gratuita): Google Notícias filtrado para o domínio do site
+    try:
+        out_gn = _coletar_via_google_news_site(url)
+        if out_gn:
+            return out_gn
+    except Exception:
+        pass
+
+    if erro_primario:
+        raise erro_primario
+    return []
 
 
 def extrair_menor_preco(url: str) -> float | None:

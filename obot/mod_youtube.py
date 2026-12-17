@@ -2,15 +2,25 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import re
+import urllib.parse
+from datetime import timedelta
 
 import requests
 
 from obot.ai_engine import ask_ai
+from obot.config import now_brt
 from obot.mod_vigia import _parse_feed, esc, fetch_text
 
 logger = logging.getLogger(__name__)
+
+INVIDIOUS_MIRRORS = (
+    "https://inv.nadeko.net",
+    "https://yewtu.be",
+    "https://invidious.nerdvpn.de",
+)
 
 
 def extrair_video_id(url: str) -> str | None:
@@ -18,21 +28,151 @@ def extrair_video_id(url: str) -> str | None:
     return m.group(1) if m else None
 
 
-def canal_youtube_rss(url: str) -> str | None:
-    """Converte link de canal do YouTube (@handle ou /channel/UC...) para o feed RSS oficial de vídeos."""
+def _extrair_channel_id(url: str) -> str | None:
     if not re.search(r"youtube\.com/(?:@|channel/|c/)", url or "", re.I):
         return None
     m_ch = re.search(r"channel/(UC[A-Za-z0-9_-]{20,})", url)
     if m_ch:
-        return f"https://www.youtube.com/feeds/videos.xml?channel_id={m_ch.group(1)}"
+        return m_ch.group(1)
     try:
         h = fetch_text(url, timeout=15)
         m_id = re.search(r'"(?:externalId|channelId)"\s*:\s*"(UC[A-Za-z0-9_-]{20,})"', h)
         if m_id:
-            return f"https://www.youtube.com/feeds/videos.xml?channel_id={m_id.group(1)}"
+            return m_id.group(1)
     except Exception:
         pass
     return None
+
+
+def canal_youtube_rss(url: str) -> str | None:
+    """Converte link de canal do YouTube (@handle ou /channel/UC...) para o feed RSS oficial de vídeos."""
+    cid = _extrair_channel_id(url)
+    return f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}" if cid else None
+
+
+def _relativo_para_data_br(txt: str) -> str:
+    """Converte 'há 16 h', 'há 2 dias', '3 hours ago' em DD/MM/YYYY HHhMM (BRT)."""
+    s = (txt or "").lower()
+    m = re.search(r"(\d+)\s*(min|hora|horas|h\b|hour|hours|dia|dias|day|days|semana|semanas|week|weeks|m[êe]s|meses|month|months)", s)
+    if not m:
+        return ""
+    n = int(m.group(1))
+    u = m.group(2)
+    if u.startswith("min"):
+        delta = timedelta(minutes=n)
+    elif u.startswith("h"):
+        delta = timedelta(hours=n)
+    elif u.startswith("d"):
+        delta = timedelta(days=n)
+    elif u.startswith(("sem", "w")):
+        delta = timedelta(weeks=n)
+    else:
+        delta = timedelta(days=n * 30)
+    return (now_brt() - delta).strftime("%d/%m/%Y %Hh%M")
+
+
+def _coletar_canal_html(url: str) -> list[dict[str, str]]:
+    """Alternativa direta sem RSS: lê ytInitialData (lockupViewModel / videoRenderer) da aba /videos."""
+    sp = urllib.parse.urlsplit(url)
+    path = sp.path.rstrip("/")
+    if not path.endswith("/videos"):
+        path += "/videos"
+    videos_url = urllib.parse.urlunsplit((sp.scheme or "https", sp.netloc or "www.youtube.com", path, "", ""))
+    r = requests.get(
+        videos_url,
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept-Language": "pt-BR,pt;q=0.9"},
+        timeout=18,
+    )
+    r.raise_for_status()
+    m = re.search(r"var ytInitialData = (\{.*?\});</script>", r.text)
+    if not m:
+        return []
+    data = json.loads(m.group(1))
+    out: list[dict[str, str]] = []
+    vistos: set[str] = set()
+
+    def _walk(obj):
+        if len(out) >= 20:
+            return
+        if isinstance(obj, dict):
+            lv = obj.get("lockupViewModel")
+            if isinstance(lv, dict):
+                vid = lv.get("contentId", "")
+                lm = lv.get("metadata", {}).get("lockupMetadataViewModel", {})
+                tit = lm.get("title", {}).get("content", "")
+                rows = lm.get("metadata", {}).get("contentMetadataViewModel", {}).get("metadataRows", [])
+                parts = [p.get("text", {}).get("content", "") for row in rows for p in row.get("metadataParts", [])]
+                dt_str = ""
+                for pt in parts:
+                    dt_str = _relativo_para_data_br(pt)
+                    if dt_str:
+                        break
+                if vid and tit and vid not in vistos:
+                    vistos.add(vid)
+                    out.append({"titulo": tit[:180], "link": f"https://www.youtube.com/watch?v={vid}", "data": dt_str})
+            vr = obj.get("videoRenderer")
+            if isinstance(vr, dict):
+                vid = vr.get("videoId", "")
+                tit = "".join(x.get("text", "") for x in vr.get("title", {}).get("runs", []))
+                pub = vr.get("publishedTimeText", {}).get("simpleText", "")
+                if vid and tit and vid not in vistos:
+                    vistos.add(vid)
+                    out.append({"titulo": tit[:180], "link": f"https://www.youtube.com/watch?v={vid}", "data": _relativo_para_data_br(pub)})
+            for v in obj.values():
+                _walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                _walk(v)
+
+    _walk(data)
+    return out
+
+
+def coletar_canal_youtube(url: str) -> list[dict[str, str]]:
+    """Coleta vídeos de um canal do YouTube com 4 camadas open-source/gratuitas antes de falhar."""
+    cid = _extrair_channel_id(url)
+    # Camada 1: RSS oficial do YouTube
+    if cid:
+        try:
+            itens = _parse_feed(fetch_text(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}", timeout=12))
+            if itens:
+                return itens
+        except Exception as exc:
+            logger.info("YouTube RSS oficial falhou (%s), tentando alternativa HTML…", exc)
+
+    # Camada 2: Extração direta da aba /videos (ytInitialData — não sofre 503 do RSS)
+    try:
+        itens = _coletar_canal_html(url)
+        if itens:
+            return itens
+    except Exception as exc:
+        logger.info("YouTube HTML direto falhou (%s), tentando Invidious open-source…", exc)
+
+    # Camada 3: Mirrors open-source Invidious RSS
+    if cid:
+        for mirror in INVIDIOUS_MIRRORS:
+            try:
+                itens = _parse_feed(fetch_text(f"{mirror}/feed/channel/{cid}", timeout=12))
+                if itens:
+                    return itens
+            except Exception:
+                continue
+
+    # Camada 4: Jina Reader open-source (fallback universal)
+    try:
+        raw_md = fetch_text("https://r.jina.ai/" + url, timeout=18)
+        out: list[dict[str, str]] = []
+        vistos: set[str] = set()
+        for tit, vid in re.findall(r"\[([^\]]{6,160})\]\(https?://(?:www\.)?youtube\.com/watch\?v=([A-Za-z0-9_-]{11})[^)]*\)", raw_md):
+            if vid not in vistos:
+                vistos.add(vid)
+                out.append({"titulo": tit.strip(), "link": f"https://www.youtube.com/watch?v={vid}", "data": ""})
+        if out:
+            return out[:20]
+    except Exception:
+        pass
+
+    return []
 
 
 def _titulo_youtube(vid: str) -> str:
@@ -57,18 +197,14 @@ def _limpar_fala(txt: str) -> str:
 
 
 def resumir_youtube(url: str) -> str:
-    # Se for canal do YouTube (@handle), lista os últimos vídeos reais do canal
-    rss = canal_youtube_rss(url)
-    if rss:
-        try:
-            vids = _parse_feed(fetch_text(rss, timeout=15))
-            if vids:
-                linhas = [f"🎥 <b>Últimos vídeos do canal ({len(vids)}):</b>\n"]
-                for v in vids[:6]:
-                    linhas.append(f'▶️ <a href="{esc(v["link"])}"><b>{esc(v["titulo"])}</b></a>' + (f"\n🕒 {esc(v['data'])}" if v.get("data") else ""))
-                return "\n\n".join(linhas)
-        except Exception:
-            pass
+    # Se for canal do YouTube (@handle), lista os últimos vídeos reais do canal (com 4 camadas de fallback)
+    if re.search(r"youtube\.com/(?:@|channel/|c/)", url or "", re.I):
+        vids = coletar_canal_youtube(url)
+        if vids:
+            linhas = [f"🎥 <b>Últimos vídeos do canal ({len(vids)}):</b>\n"]
+            for v in vids[:6]:
+                linhas.append(f'▶️ <a href="{esc(v["link"])}"><b>{esc(v["titulo"])}</b></a>' + (f"\n🕒 {esc(v['data'])}" if v.get("data") else ""))
+            return "\n\n".join(linhas)
 
     vid = extrair_video_id(url)
     if not vid:
