@@ -71,13 +71,41 @@ def _relativo_para_data_br(txt: str) -> str:
     return (now_brt() - delta).strftime("%d/%m/%Y %Hh%M")
 
 
-def _coletar_canal_html(url: str) -> list[dict[str, str]]:
-    """Alternativa direta sem RSS: lê ytInitialData (lockupViewModel / videoRenderer) da aba /videos."""
+def _checar_live_agora(url: str) -> dict[str, str] | None:
+    """Detecta se o canal está AO VIVO agora acessando /live (100% gratuito, sem chave)."""
     sp = urllib.parse.urlsplit(url)
-    path = sp.path.rstrip("/")
-    if not path.endswith("/videos"):
-        path += "/videos"
-    videos_url = urllib.parse.urlunsplit((sp.scheme or "https", sp.netloc or "www.youtube.com", path, "", ""))
+    path = re.sub(r"/(?:videos|streams|shorts|live|featured)/?$", "", sp.path.rstrip("/"), flags=re.I) + "/live"
+    live_url = urllib.parse.urlunsplit((sp.scheme or "https", sp.netloc or "www.youtube.com", path, "", ""))
+    try:
+        r = requests.get(
+            live_url,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept-Language": "pt-BR,pt;q=0.9"},
+            timeout=15,
+        )
+        if r.status_code != 200 or not re.search(r'"isLiveNow"\s*:\s*true', r.text):
+            return None
+        m_vid = re.search(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})"', r.text)
+        m_tit = re.search(r"<title>(.*?)</title>", r.text, re.S | re.I)
+        if not (m_vid and m_tit):
+            return None
+        import html as html_lib
+        tit = re.sub(r"\s*-\s*YouTube\s*$", "", html_lib.unescape(m_tit.group(1))).strip()
+        if not tit:
+            return None
+        return {
+            "titulo": f"🔴 AO VIVO AGORA: {tit[:160]}",
+            "link": f"https://www.youtube.com/watch?v={m_vid.group(1)}",
+            "data": now_brt().strftime("%d/%m/%Y %Hh%M"),
+        }
+    except Exception:
+        return None
+
+
+def _coletar_canal_html(url: str, aba: str = "videos") -> list[dict[str, str]]:
+    """Alternativa direta sem RSS: lê ytInitialData (lockupViewModel / videoRenderer) das abas /videos ou /streams."""
+    sp = urllib.parse.urlsplit(url)
+    base_path = re.sub(r"/(?:videos|streams|shorts|live|featured)/?$", "", sp.path.rstrip("/"), flags=re.I)
+    videos_url = urllib.parse.urlunsplit((sp.scheme or "https", sp.netloc or "www.youtube.com", f"{base_path}/{aba}", "", ""))
     r = requests.get(
         videos_url,
         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept-Language": "pt-BR,pt;q=0.9"},
@@ -129,22 +157,45 @@ def _coletar_canal_html(url: str) -> list[dict[str, str]]:
 
 
 def coletar_canal_youtube(url: str) -> list[dict[str, str]]:
-    """Coleta vídeos de um canal do YouTube com 4 camadas open-source/gratuitas antes de falhar."""
+    """Coleta lives ao vivo, lives recentes (/streams) e vídeos (/videos) de um canal YouTube com 4 camadas."""
+    combinados: list[dict[str, str]] = []
+    vistos: set[str] = set()
+
+    def _add(itens: list[dict[str, str]]):
+        for it in itens:
+            lk = it.get("link", "")
+            if lk and lk not in vistos:
+                vistos.add(lk)
+                combinados.append(it)
+
+    # 0. Sempre checa se há LIVE rolando agora (/live)
+    live = _checar_live_agora(url)
+    if live:
+        _add([live])
+
+    # 0b. Também puxa lives recentes da aba /streams (RSS oficial muitas vezes omite lives)
+    try:
+        _add(_coletar_canal_html(url, aba="streams")[:8])
+    except Exception:
+        pass
+
     cid = _extrair_channel_id(url)
     # Camada 1: RSS oficial do YouTube
     if cid:
         try:
             itens = _parse_feed(fetch_text(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}", timeout=12))
             if itens:
-                return itens
+                _add(itens)
+                return combinados[:25]
         except Exception as exc:
             logger.info("YouTube RSS oficial falhou (%s), tentando alternativa HTML…", exc)
 
     # Camada 2: Extração direta da aba /videos (ytInitialData — não sofre 503 do RSS)
     try:
-        itens = _coletar_canal_html(url)
+        itens = _coletar_canal_html(url, aba="videos")
         if itens:
-            return itens
+            _add(itens)
+            return combinados[:25]
     except Exception as exc:
         logger.info("YouTube HTML direto falhou (%s), tentando Invidious open-source…", exc)
 
@@ -154,7 +205,8 @@ def coletar_canal_youtube(url: str) -> list[dict[str, str]]:
             try:
                 itens = _parse_feed(fetch_text(f"{mirror}/feed/channel/{cid}", timeout=12))
                 if itens:
-                    return itens
+                    _add(itens)
+                    return combinados[:25]
             except Exception:
                 continue
 
@@ -162,17 +214,13 @@ def coletar_canal_youtube(url: str) -> list[dict[str, str]]:
     try:
         raw_md = fetch_text("https://r.jina.ai/" + url, timeout=18)
         out: list[dict[str, str]] = []
-        vistos: set[str] = set()
         for tit, vid in re.findall(r"\[([^\]]{6,160})\]\(https?://(?:www\.)?youtube\.com/watch\?v=([A-Za-z0-9_-]{11})[^)]*\)", raw_md):
-            if vid not in vistos:
-                vistos.add(vid)
-                out.append({"titulo": tit.strip(), "link": f"https://www.youtube.com/watch?v={vid}", "data": ""})
-        if out:
-            return out[:20]
+            out.append({"titulo": tit.strip(), "link": f"https://www.youtube.com/watch?v={vid}", "data": ""})
+        _add(out[:20])
     except Exception:
         pass
 
-    return []
+    return combinados[:25]
 
 
 def _titulo_youtube(vid: str) -> str:
