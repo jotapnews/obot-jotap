@@ -36,7 +36,11 @@ def _extrair_channel_id(url: str) -> str | None:
         return m_ch.group(1)
     try:
         h = fetch_text(url, timeout=15)
-        m_id = re.search(r'"(?:externalId|channelId)"\s*:\s*"(UC[A-Za-z0-9_-]{20,})"', h)
+        m_id = (
+            re.search(r'feeds/videos\.xml\?channel_id=(UC[A-Za-z0-9_-]{20,})', h)
+            or re.search(r'<link[^>]+rel="canonical"[^>]+href="https://www\.youtube\.com/channel/(UC[A-Za-z0-9_-]{20,})"', h)
+            or re.search(r'"externalId"\s*:\s*"(UC[A-Za-z0-9_-]{20,})"', h)
+        )
         if m_id:
             return m_id.group(1)
     except Exception:
@@ -157,7 +161,7 @@ def _coletar_canal_html(url: str, aba: str = "videos") -> list[dict[str, str]]:
 
 
 def coletar_canal_youtube(url: str) -> list[dict[str, str]]:
-    """Coleta lives ao vivo, lives recentes (/streams) e vídeos (/videos) de um canal YouTube com 4 camadas."""
+    """Coleta lives ao vivo (/live), vídeos (/videos) e lives recentes (/streams) do canal exato, com fallbacks RSS/Invidious/Jina."""
     combinados: list[dict[str, str]] = []
     vistos: set[str] = set()
 
@@ -168,49 +172,54 @@ def coletar_canal_youtube(url: str) -> list[dict[str, str]]:
                 vistos.add(lk)
                 combinados.append(it)
 
-    # 0. Sempre checa se há LIVE rolando agora (/live)
+    # 1. Live rolando agora (/live)
     live = _checar_live_agora(url)
     if live:
         _add([live])
 
-    # 0b. Também puxa lives recentes da aba /streams (RSS oficial muitas vezes omite lives)
+    # 2. Aba /videos direta (canal exato, sem risco de RSS 503 ou channelId errado)
+    try:
+        _add(_coletar_canal_html(url, aba="videos")[:12])
+    except Exception as exc:
+        logger.info("YouTube /videos direto falhou (%s)…", exc)
+
+    # 3. Aba /streams direta (lives recentes das últimas 24h)
     try:
         _add(_coletar_canal_html(url, aba="streams")[:8])
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.info("YouTube /streams direto falhou (%s)…", exc)
 
+    if len(combinados) >= 3:
+        # Mantém live ao vivo no topo e ordena o restante do mais recente para o mais antigo
+        from obot.mod_vigia import _parse_data_br
+        def _chave_ord(it: dict[str, str]):
+            eh_live = 1 if it.get("titulo", "").startswith("🔴 AO VIVO") else 0
+            dt = _parse_data_br(it.get("data", ""))
+            return (eh_live, dt.timestamp() if dt else 0.0)
+        combinados.sort(key=_chave_ord, reverse=True)
+        return combinados[:25]
+
+    # Fallback Camada 4: RSS oficial do YouTube (com channelId canônico)
     cid = _extrair_channel_id(url)
-    # Camada 1: RSS oficial do YouTube
     if cid:
         try:
-            itens = _parse_feed(fetch_text(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}", timeout=12))
-            if itens:
-                _add(itens)
+            _add(_parse_feed(fetch_text(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}", timeout=12)))
+            if combinados:
                 return combinados[:25]
         except Exception as exc:
-            logger.info("YouTube RSS oficial falhou (%s), tentando alternativa HTML…", exc)
+            logger.info("YouTube RSS oficial falhou (%s), tentando Invidious…", exc)
 
-    # Camada 2: Extração direta da aba /videos (ytInitialData — não sofre 503 do RSS)
-    try:
-        itens = _coletar_canal_html(url, aba="videos")
-        if itens:
-            _add(itens)
-            return combinados[:25]
-    except Exception as exc:
-        logger.info("YouTube HTML direto falhou (%s), tentando Invidious open-source…", exc)
-
-    # Camada 3: Mirrors open-source Invidious RSS
+    # Fallback Camada 5: Mirrors open-source Invidious RSS
     if cid:
         for mirror in INVIDIOUS_MIRRORS:
             try:
-                itens = _parse_feed(fetch_text(f"{mirror}/feed/channel/{cid}", timeout=12))
-                if itens:
-                    _add(itens)
+                _add(_parse_feed(fetch_text(f"{mirror}/feed/channel/{cid}", timeout=12)))
+                if combinados:
                     return combinados[:25]
             except Exception:
                 continue
 
-    # Camada 4: Jina Reader open-source (fallback universal)
+    # Fallback Camada 6: Jina Reader open-source
     try:
         raw_md = fetch_text("https://r.jina.ai/" + url, timeout=18)
         out: list[dict[str, str]] = []
