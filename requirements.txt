@@ -3,3 +3,4 @@ python-dotenv>=1.0.0
 pypdf>=4.0.0
 edge-tts>=6.1.12
 youtube-transcript-api>=0.6.2
+yt-dlp>=2024.12.0

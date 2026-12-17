@@ -123,6 +123,43 @@ class TelegramBot:
         with open(audio_path, "rb") as fh:
             return self._call("sendVoice", data, files={"voice": (audio_path.name, fh, "audio/mpeg")}, timeout=60)
 
+    def send_audio(
+        self,
+        chat_id: str | int,
+        audio_path: Path,
+        title: str = "",
+        performer: str = "obot.jotap",
+        caption: str = "",
+        thread_id: int | None = None,
+    ) -> dict[str, Any]:
+        cid = str(chat_id)
+        self._touched.add(cid)
+        data: dict[str, Any] = {"chat_id": cid}
+        if title:
+            data["title"] = title[:120]
+        if performer:
+            data["performer"] = performer[:80]
+        if caption:
+            data["caption"] = caption[:1000]
+            data["parse_mode"] = "HTML"
+        if thread_id:
+            data["message_thread_id"] = thread_id
+        mime = "audio/mp4" if audio_path.suffix.lower() == ".m4a" else "audio/mpeg"
+        with open(audio_path, "rb") as fh:
+            return self._call("sendAudio", data, files={"audio": (audio_path.name, fh, mime)}, timeout=180)
+
+    def send_video(self, chat_id: str | int, video_path: Path, caption: str = "", thread_id: int | None = None) -> dict[str, Any]:
+        cid = str(chat_id)
+        self._touched.add(cid)
+        data: dict[str, Any] = {"chat_id": cid, "supports_streaming": "true"}
+        if caption:
+            data["caption"] = caption[:1000]
+            data["parse_mode"] = "HTML"
+        if thread_id:
+            data["message_thread_id"] = thread_id
+        with open(video_path, "rb") as fh:
+            return self._call("sendVideo", data, files={"video": (video_path.name, fh, "video/mp4")}, timeout=240)
+
     def answer_callback(self, cb_id: str, text: str = "") -> dict[str, Any]:
         return self._call("answerCallbackQuery", {"callback_query_id": cb_id, "text": (text or "")[:190]})
 

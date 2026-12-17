@@ -357,16 +357,22 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
                 f'🆕 <a href="{esc(it["link"])}"><b>{esc(titulo_pt)}</b></a>{nota_lang}'
                 + (f"\n🕒 {esc(it['data'])}" if it.get("data") else "")
             )
-            kb = {
-                "inline_keyboard": [
-                    [
-                        {"text": "👍 Mais assim", "callback_data": f"fb:up:{hc}"},
-                        {"text": "👎 Ignorar tipo", "callback_data": f"fb:dn:{hc}"},
-                        {"text": "🎧 Ouvir", "callback_data": f"tts:{hc}"},
-                    ]
+            rows_kb = [
+                [
+                    {"text": "👍 Mais assim", "callback_data": f"fb:up:{hc}"},
+                    {"text": "👎 Ignorar tipo", "callback_data": f"fb:dn:{hc}"},
+                    {"text": "🎧 Ouvir", "callback_data": f"tts:{hc}"},
                 ]
-            }
+            ]
             ch.setdefault("ultimos_textos", {})[hc] = titulo_pt
+            if re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)", it["link"], re.I):
+                ch["ultimos_textos"][f"yt_{hc}"] = it["link"]
+                rows_kb.append([
+                    {"text": "📝 Resumir", "callback_data": f"yt:sum:{hc}"},
+                    {"text": "🎵 Áudio MP3", "callback_data": f"yt:aud:{hc}"},
+                    {"text": "⏩ Vídeo 1.5x", "callback_data": f"yt:spd:{hc}"},
+                ])
+            kb = {"inline_keyboard": rows_kb}
             registrar_novidade_dia(ch, titulo_pt, site)
             tg.send_message(chat_id, msg, reply_markup=kb, disable_preview=False)
             env_urls.add(it["link"])

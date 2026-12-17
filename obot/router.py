@@ -22,7 +22,7 @@ from obot.mod_vigia import (
     separar_filtro,
     url_do_alvo_vigia,
 )
-from obot.mod_youtube import extrair_video_id, resumir_youtube
+from obot.mod_youtube import baixar_audio_youtube, baixar_video_acelerado, extrair_video_id, resumir_youtube
 
 logger = logging.getLogger(__name__)
 
@@ -98,7 +98,15 @@ def _result_btns(ch: dict[str, Any], h: str, alvo_vigiar: str = "") -> dict[str,
     if alvo and "vigia" in (ch.get("modules") or []):
         h_vg = _save_last_text(ch, alvo)
         row.append({"text": "👀 Vigiar isso", "callback_data": f"vg:add:{h_vg}"})
-    return {"inline_keyboard": [row]}
+    rows = [row]
+    if alvo and extrair_video_id(alvo):
+        h_yt = _save_last_text(ch, alvo)
+        ch.setdefault("ultimos_textos", {})[f"yt_{h_yt}"] = alvo
+        rows.append([
+            {"text": "🎵 Áudio MP3", "callback_data": f"yt:aud:{h_yt}"},
+            {"text": "⏩ Vídeo 1.5x", "callback_data": f"yt:spd:{h_yt}"},
+        ])
+    return {"inline_keyboard": rows}
 
 
 def _vigias_list_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
@@ -489,6 +497,78 @@ def _handle_callback(
         }
         tg.send_message(chat_id, perguntas.get(op, "Mande sua mensagem:"), reply_markup={"force_reply": True})
         return
+    if data.startswith("yt:"):
+        _, acao_yt, hc = data.split(":", 2)
+        url_yt = (ch.get("ultimos_textos") or {}).get(f"yt_{hc}") or ""
+        if not url_yt:
+            tg.answer_callback(cb_id, "Link expirado, mande o link do vídeo novamente.")
+            return
+        if acao_yt == "sum":
+            tg.answer_callback(cb_id, "📝 Resumindo vídeo…")
+            resp = resumir_youtube(url_yt)
+            h = _save_last_text(ch, resp)
+            tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h, alvo_vigiar=url_yt))
+            return
+        if acao_yt == "aud":
+            tg.answer_callback(cb_id, "🎵 Extraindo áudio do vídeo…")
+            tg.send_message(chat_id, "🎵 Extraindo áudio do YouTube… aguarde alguns segundos.", touch_menu=False)
+            arq, tit, erro = baixar_audio_youtube(url_yt)
+            if arq:
+                try:
+                    tg.send_audio(
+                        chat_id,
+                        arq,
+                        title=tit,
+                        performer="YouTube · obot.jotap",
+                        caption=f"🎵 <b>{esc(tit)}</b>\n💡 No player do Telegram dá para ouvir em <b>1.5x / 2x</b> e salvar no PC!",
+                    )
+                finally:
+                    arq.unlink(missing_ok=True)
+            else:
+                # Fallback automático: gera resumo em áudio se o YouTube bloquear download na nuvem
+                resp = resumir_youtube(url_yt)
+                h = _save_last_text(ch, resp)
+                tg.send_message(
+                    chat_id,
+                    f"⚠️ YouTube bloqueou o download direto do áudio na nuvem agora ({esc(erro[:80])}).\n"
+                    f"Mas já puxei o <b>resumo completo</b> pra você:\n\n{resp}",
+                    reply_markup=_audio_btn(h),
+                )
+            return
+        if acao_yt == "spd":
+            tg.answer_callback(cb_id, "⏩ Gerando vídeo acelerado 1.5x…")
+            tg.send_message(chat_id, "⏩ Baixando e acelerando o vídeo para <b>1.5x</b>… aguarde.", touch_menu=False)
+            mp4, tit, erro = baixar_video_acelerado(url_yt, vel=1.5)
+            if mp4:
+                try:
+                    tg.send_video(
+                        chat_id,
+                        mp4,
+                        caption=f"⏩ <b>{esc(tit)}</b> (acelerado 1.5x · vídeo + áudio)",
+                    )
+                finally:
+                    mp4.unlink(missing_ok=True)
+            else:
+                # Fallback automático: tenta enviar só o áudio MP3 (que tem controle 1.5x/2x nativo no Telegram)
+                arq, tit_a, erro_a = baixar_audio_youtube(url_yt)
+                if arq:
+                    try:
+                        tg.send_audio(
+                            chat_id,
+                            arq,
+                            title=tit_a or tit,
+                            performer="YouTube · obot.jotap",
+                            caption=f"ℹ️ {esc(erro)}\n🎵 Enviei o <b>áudio completo</b> — toque em <b>1.5x / 2x</b> direto no player do Telegram!",
+                        )
+                    finally:
+                        arq.unlink(missing_ok=True)
+                else:
+                    tg.send_message(
+                        chat_id,
+                        f"⚠️ Não foi possível baixar o vídeo agora ({esc(erro or erro_a)}).\n"
+                        f'▶️ <a href="{esc(url_yt)}">Abrir no player do YouTube</a>',
+                    )
+            return
     if data.startswith("tts:"):
         h = data.split(":", 1)[1]
         txt = (ch.get("ultimos_textos") or {}).get(h)
