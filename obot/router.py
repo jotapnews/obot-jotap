@@ -105,16 +105,22 @@ def _vigias_list_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
     vs = ch.get("vigias") or []
     if not vs:
         return "📋 Você ainda não está vigiando nada neste chat. Toque em <b>🌍 Vigiar</b> para adicionar.", None
-    linhas = ["📋 <b>Vigiando neste chat:</b>"]
-    rows = []
-    for i, v in enumerate(vs):
+    linhas = ["📋 <b>Vigiando neste chat (atualiza sozinho a cada ~8 min):</b>"]
+    rows: list[list[dict[str, str]]] = [
+        [{"text": "🔄 Atualizar todos agora", "callback_data": "vg:now:all"}]
+    ]
+    for i, v in enumerate(vs[:12]):
         lbl = v.get("label") or v.get("url") or ""
         flt = (v.get("filtro") or "").strip()
         extra = f" <i>(filtro: {esc(flt)})</i>" if flt else ""
         linhas.append(f"{i + 1}. {esc(lbl)}{extra}")
-        rows.append([{"text": f"🛑 Parar {i + 1}: {lbl[:28]}", "callback_data": f"vg:del:{i}"}])
-    linhas.append("\nToque em <b>🛑 Parar</b> para remover algum.")
-    return "\n".join(linhas), {"inline_keyboard": rows[:15]}
+        rows.append([
+            {"text": f"⏱ 1h (#{i + 1})", "callback_data": f"vg:chk:1:{i}"},
+            {"text": f"⏱ 24h (#{i + 1})", "callback_data": f"vg:chk:24:{i}"},
+            {"text": f"🛑 Parar {i + 1}", "callback_data": f"vg:del:{i}"},
+        ])
+    linhas.append("\nToque em <b>🔄 Atualizar todos</b>, <b>⏱ 1h / 24h</b> para buscar na hora ou <b>🛑 Parar</b> para remover.")
+    return "\n".join(linhas), {"inline_keyboard": rows}
 
 
 def _send_vigias_list(tg, chat_id: str, ch: dict[str, Any], edit_msg_id: int | None = None) -> None:
@@ -412,6 +418,26 @@ def _handle_callback(
     if data == "vg:list":
         tg.answer_callback(cb_id)
         _send_vigias_list(tg, chat_id, ch)
+        return
+    if data == "vg:now:all":
+        tg.answer_callback(cb_id, "🔄 Conferindo todos os vigias agora…")
+        qtd = checar_vigias_chat(tg, chat_id, ch)
+        if qtd == 0:
+            tg.send_message(chat_id, "✅ Conferi todos os seus vigias agora — nada novo ainda não visto.")
+        return
+    if data.startswith("vg:chk:"):
+        try:
+            _, _, hs_str, idx_str = data.split(":", 3)
+            v = (ch.get("vigias") or [])[int(idx_str)]
+        except Exception:
+            tg.answer_callback(cb_id, "Vigia não encontrado.")
+            return
+        tg.answer_callback(cb_id, f"⏱ Buscando novidades ({hs_str}h)…")
+        alvo_v = v.get("label") or v.get("url") or ""
+        msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo_v, horas=int(hs_str), filtro=v.get("filtro", ""))
+        ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
+        ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
+        tg.send_message(chat_id, msg_rec)
         return
     if data.startswith("vg:del:"):
         try:
