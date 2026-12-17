@@ -1,0 +1,3553 @@
+{
+  "temas": {
+    "ansiedade": {
+      "p": [
+        "ansiedade",
+        "ansioso",
+        "ansiosa",
+        "preocupacao",
+        "preocupado",
+        "preocupada",
+        "nervoso",
+        "angustia",
+        "aflito",
+        "aflicao",
+        "estresse",
+        "estressado"
+      ],
+      "r": [
+        "PHP 4:6-7",
+        "1PE 5:7",
+        "MAT 6:34",
+        "PSA 55:22",
+        "ISA 41:10",
+        "JHN 14:27"
+      ]
+    },
+    "medo": {
+      "p": [
+        "medo",
+        "temor",
+        "assustado",
+        "pavor",
+        "receio",
+        "coragem",
+        "panico"
+      ],
+      "r": [
+        "ISA 41:10",
+        "JOS 1:9",
+        "PSA 27:1",
+        "2TI 1:7",
+        "PSA 23:4",
+        "PSA 56:3"
+      ]
+    },
+    "tristeza": {
+      "p": [
+        "triste",
+        "tristeza",
+        "depressao",
+        "deprimido",
+        "deprimida",
+        "desanimo",
+        "desanimado",
+        "chorar",
+        "choro",
+        "sozinho",
+        "solidao",
+        "vazio"
+      ],
+      "r": [
+        "PSA 34:18",
+        "MAT 5:4",
+        "PSA 42:11",
+        "REV 21:4",
+        "ISA 61:3",
+        "PSA 30:5"
+      ]
+    },
+    "perdao": {
+      "p": [
+        "perdao",
+        "perdoar",
+        "perdoe",
+        "perdoado",
+        "culpa",
+        "culpado",
+        "magoa",
+        "rancor",
+        "ressentimento"
+      ],
+      "r": [
+        "1JN 1:9",
+        "EPH 4:32",
+        "MAT 6:14-15",
+        "COL 3:13",
+        "PSA 103:12",
+        "ISA 1:18"
+      ]
+    },
+    "amor": {
+      "p": [
+        "amor",
+        "amar",
+        "amo",
+        "caridade"
+      ],
+      "r": [
+        "1CO 13:4-7",
+        "JHN 3:16",
+        "1JN 4:8",
+        "ROM 5:8",
+        "JHN 15:13",
+        "ROM 8:38-39"
+      ]
+    },
+    "fe": {
+      "p": [
+        "fe",
+        "acreditar",
+        "crer",
+        "confianca",
+        "confiar",
+        "duvida",
+        "duvidas"
+      ],
+      "r": [
+        "HEB 11:1",
+        "HEB 11:6",
+        "ROM 10:17",
+        "MRK 11:22-24",
+        "PRO 3:5-6",
+        "MAT 17:20"
+      ]
+    },
+    "esperanca": {
+      "p": [
+        "esperanca",
+        "esperar",
+        "futuro",
+        "desesperado",
+        "desespero"
+      ],
+      "r": [
+        "JER 29:11",
+        "ROM 15:13",
+        "LAM 3:22-23",
+        "ISA 40:31",
+        "ROM 8:28",
+        "HEB 6:19"
+      ]
+    },
+    "forca": {
+      "p": [
+        "forca",
+        "cansado",
+        "cansada",
+        "fraco",
+        "fraqueza",
+        "exausto",
+        "desistir",
+        "cansaco"
+      ],
+      "r": [
+        "ISA 40:29-31",
+        "PHP 4:13",
+        "2CO 12:9",
+        "MAT 11:28-30",
+        "NEH 8:10",
+        "PSA 46:1"
+      ]
+    },
+    "salvacao": {
+      "p": [
+        "salvacao",
+        "salvo",
+        "salvar",
+        "vida eterna",
+        "ceu",
+        "inferno",
+        "como ser salvo",
+        "aceitar jesus",
+        "nascer de novo"
+      ],
+      "r": [
+        "JHN 3:16",
+        "ROM 10:9-10",
+        "EPH 2:8-9",
+        "ACT 4:12",
+        "JHN 14:6",
+        "ROM 6:23"
+      ]
+    },
+    "familia": {
+      "p": [
+        "familia",
+        "filho",
+        "filhos",
+        "pais",
+        "mae",
+        "pai",
+        "casamento",
+        "esposa",
+        "marido",
+        "casal",
+        "divorcio"
+      ],
+      "r": [
+        "EPH 5:25",
+        "EPH 6:1-4",
+        "PRO 22:6",
+        "JOS 24:15",
+        "COL 3:18-21",
+        "GEN 2:24"
+      ]
+    },
+    "dinheiro": {
+      "p": [
+        "dinheiro",
+        "financas",
+        "divida",
+        "dividas",
+        "emprego",
+        "trabalho",
+        "desempregado",
+        "prosperidade",
+        "dizimo",
+        "pobreza",
+        "riqueza"
+      ],
+      "r": [
+        "PHP 4:19",
+        "MAT 6:33",
+        "1TI 6:10",
+        "PRO 3:9-10",
+        "MAL 3:10",
+        "HEB 13:5",
+        "COL 3:23"
+      ]
+    },
+    "doenca": {
+      "p": [
+        "doente",
+        "doenca",
+        "cura",
+        "curar",
+        "saude",
+        "hospital",
+        "dor",
+        "enfermidade"
+      ],
+      "r": [
+        "JAS 5:14-15",
+        "ISA 53:5",
+        "JER 30:17",
+        "PSA 103:2-3",
+        "EXO 15:26",
+        "3JN 1:2"
+      ]
+    },
+    "morte": {
+      "p": [
+        "morte",
+        "morreu",
+        "luto",
+        "falecimento",
+        "perdi",
+        "partiu",
+        "velorio",
+        "ressurreicao"
+      ],
+      "r": [
+        "JHN 11:25-26",
+        "1TH 4:13-14",
+        "REV 21:4",
+        "PSA 23:4",
+        "2CO 5:8",
+        "1CO 15:55"
+      ]
+    },
+    "oracao": {
+      "p": [
+        "oracao",
+        "orar",
+        "rezar",
+        "como orar",
+        "pai nosso"
+      ],
+      "r": [
+        "MAT 6:9-13",
+        "PHP 4:6",
+        "1TH 5:17",
+        "JER 33:3",
+        "MAT 7:7",
+        "JAS 5:16"
+      ]
+    },
+    "sabedoria": {
+      "p": [
+        "sabedoria",
+        "decisao",
+        "decidir",
+        "escolha",
+        "conselho",
+        "direcao",
+        "caminho",
+        "orientacao"
+      ],
+      "r": [
+        "JAS 1:5",
+        "PRO 3:5-6",
+        "PSA 32:8",
+        "PRO 16:3",
+        "PSA 119:105",
+        "ISA 30:21"
+      ]
+    },
+    "paz": {
+      "p": [
+        "paz",
+        "tranquilidade",
+        "calma",
+        "descanso",
+        "insonia",
+        "dormir"
+      ],
+      "r": [
+        "JHN 14:27",
+        "PHP 4:7",
+        "ISA 26:3",
+        "PSA 4:8",
+        "MAT 11:28",
+        "COL 3:15"
+      ]
+    },
+    "gratidao": {
+      "p": [
+        "gratidao",
+        "agradecer",
+        "obrigado",
+        "grato",
+        "louvor",
+        "adoracao"
+      ],
+      "r": [
+        "1TH 5:18",
+        "PSA 100:4",
+        "PSA 136:1",
+        "COL 3:17",
+        "PSA 103:1-2"
+      ]
+    },
+    "raiva": {
+      "p": [
+        "raiva",
+        "ira",
+        "odio",
+        "irritado",
+        "nervosa",
+        "briga",
+        "vinganca"
+      ],
+      "r": [
+        "EPH 4:26",
+        "JAS 1:19-20",
+        "PRO 15:1",
+        "ROM 12:19",
+        "COL 3:8"
+      ]
+    },
+    "tentacao": {
+      "p": [
+        "tentacao",
+        "pecado",
+        "vicio",
+        "pornografia",
+        "bebida",
+        "droga",
+        "cair",
+        "carne"
+      ],
+      "r": [
+        "1CO 10:13",
+        "JAS 4:7",
+        "MAT 26:41",
+        "ROM 6:14",
+        "GAL 5:16",
+        "PSA 119:11"
+      ]
+    },
+    "espiritosanto": {
+      "p": [
+        "espirito santo",
+        "consolador",
+        "dons",
+        "frutos do espirito",
+        "batismo no espirito"
+      ],
+      "r": [
+        "JHN 14:26",
+        "ACT 1:8",
+        "GAL 5:22-23",
+        "ROM 8:26",
+        "1CO 12:4-7"
+      ]
+    },
+    "jesus": {
+      "p": [
+        "jesus",
+        "cristo",
+        "messias",
+        "filho de deus",
+        "quem e jesus"
+      ],
+      "r": [
+        "JHN 1:1-14",
+        "JHN 14:6",
+        "COL 1:15-17",
+        "PHP 2:5-11",
+        "ISA 53:5",
+        "MAT 16:16"
+      ]
+    },
+    "igreja": {
+      "p": [
+        "igreja",
+        "congregacao",
+        "culto",
+        "comunhao",
+        "irmaos"
+      ],
+      "r": [
+        "HEB 10:24-25",
+        "ACT 2:42-47",
+        "MAT 18:20",
+        "1CO 12:27",
+        "EPH 4:11-13"
+      ]
+    },
+    "humildade": {
+      "p": [
+        "humildade",
+        "orgulho",
+        "soberba",
+        "vaidade",
+        "humilde"
+      ],
+      "r": [
+        "PRO 16:18",
+        "JAS 4:6",
+        "PHP 2:3-4",
+        "MIC 6:8",
+        "1PE 5:6"
+      ]
+    },
+    "amizade": {
+      "p": [
+        "amigo",
+        "amigos",
+        "amizade",
+        "traicao",
+        "traido",
+        "trairam"
+      ],
+      "r": [
+        "PRO 17:17",
+        "PRO 18:24",
+        "JHN 15:13-15",
+        "ECC 4:9-10",
+        "PSA 41:9"
+      ]
+    },
+    "proposito": {
+      "p": [
+        "proposito",
+        "sentido da vida",
+        "chamado",
+        "vocacao",
+        "missao",
+        "para que vivo"
+      ],
+      "r": [
+        "JER 29:11",
+        "EPH 2:10",
+        "ROM 8:28",
+        "PRO 19:21",
+        "MAT 28:19-20",
+        "ECC 12:13"
+      ]
+    },
+    "protecao": {
+      "p": [
+        "protecao",
+        "proteger",
+        "perigo",
+        "inimigo",
+        "inimigos",
+        "livramento",
+        "guarda"
+      ],
+      "r": [
+        "PSA 91:1-2",
+        "PSA 121:7-8",
+        "PSA 46:1",
+        "2TH 3:3",
+        "PSA 18:2",
+        "ISA 54:17"
+      ]
+    },
+    "obediencia": {
+      "p": [
+        "obediencia",
+        "obedecer",
+        "mandamentos",
+        "dez mandamentos",
+        "lei de deus"
+      ],
+      "r": [
+        "JHN 14:15",
+        "EXO 20:1-17",
+        "DEU 6:4-6",
+        "JAS 1:22",
+        "1SA 15:22"
+      ]
+    },
+    "paciencia": {
+      "p": [
+        "paciencia",
+        "esperar em deus",
+        "demora",
+        "persistencia",
+        "perseveranca"
+      ],
+      "r": [
+        "PSA 27:14",
+        "ISA 40:31",
+        "GAL 6:9",
+        "JAS 1:2-4",
+        "ROM 12:12",
+        "ECC 3:1"
+      ]
+    }
+  },
+  "personagens": {
+    "adao": [
+      "Adão",
+      "O primeiro homem, criado do pó da terra à imagem de Deus. Com Eva, desobedeceu a Deus no Éden, trazendo o pecado ao mundo. Paulo compara Adão a Cristo: por um veio a morte, pelo outro a vida.",
+      [
+        "GEN 2:7",
+        "GEN 3:6",
+        "ROM 5:12",
+        "1CO 15:22"
+      ]
+    ],
+    "eva": [
+      "Eva",
+      "A primeira mulher, 'mãe de todos os viventes'. Foi enganada pela serpente, mas recebeu a primeira promessa do Salvador (Gn 3:15).",
+      [
+        "GEN 2:22",
+        "GEN 3:15",
+        "GEN 3:20"
+      ]
+    ],
+    "noe": [
+      "Noé",
+      "Homem justo que andava com Deus. Construiu a arca e foi preservado do dilúvio com sua família; Deus fez com ele a aliança do arco-íris.",
+      [
+        "GEN 6:8-9",
+        "GEN 7:1",
+        "GEN 9:13",
+        "HEB 11:7"
+      ]
+    ],
+    "abraao": [
+      "Abraão",
+      "O pai da fé. Deixou sua terra ao chamado de Deus, recebeu a promessa de ser pai de muitas nações e creu — e isso lhe foi imputado como justiça.",
+      [
+        "GEN 12:1-3",
+        "GEN 15:6",
+        "GEN 22:1-14",
+        "ROM 4:3"
+      ]
+    ],
+    "isaque": [
+      "Isaque",
+      "O filho da promessa de Abraão e Sara, nascido na velhice deles. Quase foi oferecido em sacrifício, mas Deus proveu um cordeiro.",
+      [
+        "GEN 21:1-3",
+        "GEN 22:8"
+      ]
+    ],
+    "jaco": [
+      "Jacó (Israel)",
+      "Neto de Abraão, lutou com Deus e recebeu o nome Israel. Seus 12 filhos deram origem às 12 tribos.",
+      [
+        "GEN 28:12-15",
+        "GEN 32:28"
+      ]
+    ],
+    "jose": [
+      "José do Egito",
+      "Filho amado de Jacó, vendido pelos irmãos, tornou-se governador do Egito. Perdoou os irmãos: 'vocês planejaram o mal, Deus o tornou em bem'.",
+      [
+        "GEN 37:3-4",
+        "GEN 41:41",
+        "GEN 50:20"
+      ]
+    ],
+    "moises": [
+      "Moisés",
+      "Libertador e legislador de Israel. Deus falou com ele na sarça ardente, usou-o para tirar o povo do Egito e entregou-lhe a Lei no Sinai.",
+      [
+        "EXO 3:10",
+        "EXO 14:21",
+        "EXO 20:1-3",
+        "DEU 34:10"
+      ]
+    ],
+    "josue": [
+      "Josué",
+      "Sucessor de Moisés que conduziu Israel à Terra Prometida. Deus lhe disse: 'Seja forte e corajoso'.",
+      [
+        "JOS 1:9",
+        "JOS 6:20",
+        "JOS 24:15"
+      ]
+    ],
+    "gideao": [
+      "Gideão",
+      "Juiz de Israel que, com apenas 300 homens, venceu os midianitas, mostrando que a vitória vem do Senhor.",
+      [
+        "JDG 6:12",
+        "JDG 7:7"
+      ]
+    ],
+    "sansao": [
+      "Sansão",
+      "Juiz dotado de força sobrenatural. Sua história mostra o perigo de brincar com o pecado e a graça de Deus que restaura.",
+      [
+        "JDG 13:5",
+        "JDG 16:28-30"
+      ]
+    ],
+    "rute": [
+      "Rute",
+      "Moabita que escolheu o Deus de Israel ('o teu Deus será o meu Deus'). Casou-se com Boaz e foi bisavó do rei Davi.",
+      [
+        "RUT 1:16",
+        "RUT 4:13-17"
+      ]
+    ],
+    "samuel": [
+      "Samuel",
+      "Profeta e último juiz, resposta à oração de Ana. Ungiu Saul e Davi como reis.",
+      [
+        "1SA 3:10",
+        "1SA 16:7"
+      ]
+    ],
+    "saul": [
+      "Saul",
+      "Primeiro rei de Israel. Começou humilde, mas a desobediência e o orgulho o levaram à rejeição.",
+      [
+        "1SA 10:1",
+        "1SA 15:22-23"
+      ]
+    ],
+    "davi": [
+      "Davi",
+      "Pastor, músico e rei, 'homem segundo o coração de Deus'. Venceu Golias, escreveu muitos salmos, pecou gravemente mas se arrependeu de verdade. Da sua linhagem veio Jesus.",
+      [
+        "1SA 16:7",
+        "1SA 17:45",
+        "PSA 51:10",
+        "ACT 13:22"
+      ]
+    ],
+    "golias": [
+      "Golias",
+      "Gigante filisteu que desafiou Israel e foi derrubado pelo jovem Davi com uma funda e uma pedra, 'em nome do Senhor dos Exércitos'.",
+      [
+        "1SA 17:4",
+        "1SA 17:45-50"
+      ]
+    ],
+    "salomao": [
+      "Salomão",
+      "Filho de Davi, rei famoso pela sabedoria que pediu a Deus. Construiu o templo; no fim da vida desviou-se por causa de suas muitas mulheres.",
+      [
+        "1KI 3:9-12",
+        "1KI 6:1",
+        "1KI 11:4"
+      ]
+    ],
+    "elias": [
+      "Elias",
+      "Profeta corajoso que enfrentou os profetas de Baal no Carmelo e foi levado ao céu num redemoinho.",
+      [
+        "1KI 18:36-39",
+        "1KI 19:11-12",
+        "2KI 2:11"
+      ]
+    ],
+    "eliseu": [
+      "Eliseu",
+      "Sucessor de Elias, recebeu porção dobrada do seu espírito e realizou muitos milagres.",
+      [
+        "2KI 2:9",
+        "2KI 5:14"
+      ]
+    ],
+    "jo": [
+      "Jó",
+      "Homem íntegro que perdeu tudo, mas não amaldiçoou a Deus. Ao final, Deus lhe falou e restaurou sua vida em dobro.",
+      [
+        "JOB 1:21",
+        "JOB 19:25",
+        "JOB 42:10"
+      ]
+    ],
+    "ester": [
+      "Ester",
+      "Jovem judia que se tornou rainha da Pérsia e arriscou a vida para salvar seu povo: 'quem sabe se não foi para um momento como este?'.",
+      [
+        "EST 4:14",
+        "EST 4:16"
+      ]
+    ],
+    "daniel": [
+      "Daniel",
+      "Jovem fiel na Babilônia: não se contaminou, orava três vezes ao dia e foi livrado da cova dos leões.",
+      [
+        "DAN 1:8",
+        "DAN 6:10",
+        "DAN 6:22"
+      ]
+    ],
+    "jonas": [
+      "Jonas",
+      "Profeta que fugiu do chamado de Deus, foi engolido por um grande peixe e depois pregou em Nínive, que se arrependeu.",
+      [
+        "JON 1:3",
+        "JON 1:17",
+        "JON 3:10",
+        "JON 4:2"
+      ]
+    ],
+    "isaias": [
+      "Isaías",
+      "Grande profeta que viu a glória de Deus ('Eis-me aqui, envia-me a mim') e anunciou o Messias sofredor.",
+      [
+        "ISA 6:8",
+        "ISA 9:6",
+        "ISA 53:5"
+      ]
+    ],
+    "jeremias": [
+      "Jeremias",
+      "O 'profeta chorão', chamado ainda jovem; anunciou a nova aliança escrita no coração.",
+      [
+        "JER 1:5",
+        "JER 29:11",
+        "JER 31:33"
+      ]
+    ],
+    "maria": [
+      "Maria, mãe de Jesus",
+      "Jovem de Nazaré escolhida para ser mãe de Jesus. Respondeu com fé: 'Aqui está a serva do Senhor'.",
+      [
+        "LUK 1:30-31",
+        "LUK 1:38",
+        "LUK 1:46-47"
+      ]
+    ],
+    "joao_batista": [
+      "João Batista",
+      "Precursor de Jesus, pregou o arrependimento e batizou Jesus no Jordão: 'Eis o Cordeiro de Deus'.",
+      [
+        "MAT 3:1-3",
+        "JHN 1:29",
+        "JHN 3:30"
+      ]
+    ],
+    "jesus": [
+      "Jesus Cristo",
+      "O Filho de Deus que se fez homem, viveu sem pecado, morreu na cruz por nossos pecados e ressuscitou ao terceiro dia. É o caminho, a verdade e a vida.",
+      [
+        "JHN 1:14",
+        "JHN 3:16",
+        "JHN 14:6",
+        "1CO 15:3-4"
+      ]
+    ],
+    "pedro": [
+      "Pedro",
+      "Pescador chamado por Jesus, impulsivo e corajoso. Negou Jesus três vezes, foi restaurado e pregou no Pentecostes, quando cerca de 3.000 creram.",
+      [
+        "MAT 16:16-18",
+        "LUK 22:61-62",
+        "JHN 21:17",
+        "ACT 2:41"
+      ]
+    ],
+    "paulo": [
+      "Paulo (Saulo)",
+      "Perseguidor da igreja que encontrou Jesus no caminho de Damasco. Tornou-se o apóstolo dos gentios e escreveu 13 cartas do Novo Testamento.",
+      [
+        "ACT 9:3-6",
+        "GAL 2:20",
+        "2TI 4:7"
+      ]
+    ],
+    "judas": [
+      "Judas Iscariotes",
+      "Discípulo que traiu Jesus por 30 moedas de prata e depois, em remorso, tirou a própria vida.",
+      [
+        "MAT 26:14-16",
+        "MAT 27:3-5"
+      ]
+    ],
+    "tome": [
+      "Tomé",
+      "Discípulo que duvidou da ressurreição até ver Jesus, e então declarou: 'Senhor meu e Deus meu!'.",
+      [
+        "JHN 20:25",
+        "JHN 20:28-29"
+      ]
+    ],
+    "lazaro": [
+      "Lázaro",
+      "Amigo de Jesus, irmão de Marta e Maria, ressuscitado após quatro dias no túmulo.",
+      [
+        "JHN 11:25",
+        "JHN 11:43-44"
+      ]
+    ],
+    "marta": [
+      "Marta",
+      "Irmã de Lázaro; Jesus a ensinou que 'uma só coisa é necessária' — estar aos Seus pés.",
+      [
+        "LUK 10:41-42",
+        "JHN 11:27"
+      ]
+    ],
+    "zaqueu": [
+      "Zaqueu",
+      "Cobrador de impostos de baixa estatura que subiu numa árvore para ver Jesus e teve a vida transformada.",
+      [
+        "LUK 19:5-10"
+      ]
+    ],
+    "nicodemos": [
+      "Nicodemos",
+      "Fariseu que procurou Jesus à noite e ouviu sobre o novo nascimento e João 3:16.",
+      [
+        "JHN 3:3",
+        "JHN 3:16"
+      ]
+    ],
+    "estevao": [
+      "Estêvão",
+      "Primeiro mártir cristão; morreu perdoando os que o apedrejavam.",
+      [
+        "ACT 6:8",
+        "ACT 7:59-60"
+      ]
+    ],
+    "timoteo": [
+      "Timóteo",
+      "Jovem discípulo e colaborador de Paulo, a quem foram escritas duas cartas.",
+      [
+        "1TI 4:12",
+        "2TI 1:5"
+      ]
+    ],
+    "caim": [
+      "Caim e Abel",
+      "Filhos de Adão e Eva. Caim, por inveja, matou o irmão Abel — o primeiro homicídio.",
+      [
+        "GEN 4:3-9",
+        "HEB 11:4"
+      ]
+    ],
+    "abel": [
+      "Abel",
+      "Filho de Adão, ofereceu a Deus um sacrifício pela fé e foi morto pelo irmão Caim.",
+      [
+        "GEN 4:4",
+        "HEB 11:4"
+      ]
+    ],
+    "sara": [
+      "Sara",
+      "Esposa de Abraão que, já idosa, deu à luz Isaque, o filho da promessa.",
+      [
+        "GEN 18:14",
+        "GEN 21:1-2",
+        "HEB 11:11"
+      ]
+    ],
+    "raabe": [
+      "Raabe",
+      "Mulher de Jericó que escondeu os espias de Israel pela fé e entrou na genealogia de Jesus.",
+      [
+        "JOS 2:11",
+        "HEB 11:31",
+        "MAT 1:5"
+      ]
+    ],
+    "neemias": [
+      "Neemias",
+      "Copeiro do rei persa que liderou a reconstrução dos muros de Jerusalém em 52 dias.",
+      [
+        "NEH 1:4",
+        "NEH 6:15"
+      ]
+    ],
+    "lucas": [
+      "Lucas",
+      "Médico e companheiro de Paulo, escreveu o Evangelho de Lucas e Atos.",
+      [
+        "COL 4:14",
+        "LUK 1:3"
+      ]
+    ],
+    "maria_madalena": [
+      "Maria Madalena",
+      "Seguidora de Jesus, liberta de sete demônios; foi a primeira a ver Jesus ressuscitado.",
+      [
+        "LUK 8:2",
+        "JHN 20:16-18"
+      ]
+    ]
+  },
+  "glossario": {
+    "graça": "Favor imerecido de Deus: Ele nos dá o que não merecemos (salvação, perdão). Ef 2:8.",
+    "misericórdia": "Compaixão de Deus que não nos dá o castigo que merecemos. Lm 3:22.",
+    "justificação": "Ato de Deus que declara o pecador justo por causa de Cristo, mediante a fé. Rm 5:1.",
+    "santificação": "Processo de ser transformado à imagem de Cristo pela ação do Espírito. 1Ts 4:3.",
+    "redenção": "Resgate: Cristo pagou o preço para nos libertar do pecado. Ef 1:7.",
+    "arrependimento": "Mudança de mente e direção: reconhecer o pecado e voltar-se para Deus. At 3:19.",
+    "aliança": "Pacto/compromisso de Deus com Seu povo (com Noé, Abraão, Moisés, Davi e a Nova Aliança em Cristo). Jr 31:31.",
+    "evangelho": "'Boa notícia': Jesus morreu pelos nossos pecados, foi sepultado e ressuscitou. 1Co 15:3-4.",
+    "messias": "'Ungido' (Cristo, em grego): o Salvador prometido, Jesus. Jo 4:25-26.",
+    "apóstolo": "'Enviado': os doze escolhidos por Jesus e Paulo, testemunhas da ressurreição.",
+    "profeta": "Porta-voz de Deus que transmite Sua mensagem ao povo.",
+    "fariseu": "Grupo religioso judeu muito zeloso da Lei; muitos caíam no legalismo e hipocrisia (Mt 23).",
+    "saduceu": "Grupo ligado aos sacerdotes que não cria na ressurreição (At 23:8).",
+    "tabernáculo": "Tenda portátil de adoração usada no deserto, onde Deus manifestava Sua presença (Êx 25:8).",
+    "pentecostes": "Festa judaica 50 dias após a Páscoa; nela o Espírito Santo foi derramado sobre a igreja (At 2).",
+    "páscoa": "Festa que lembra a libertação do Egito (Êx 12); Jesus, nosso Cordeiro pascal, morreu nessa festa (1Co 5:7).",
+    "batismo": "Imersão/ato público que simboliza morrer para o pecado e ressuscitar com Cristo (Rm 6:4).",
+    "ceia": "A Ceia do Senhor: pão e cálice em memória da morte de Jesus até que Ele venha (1Co 11:23-26).",
+    "trindade": "Um só Deus em três pessoas: Pai, Filho e Espírito Santo (Mt 28:19).",
+    "fé": "Certeza do que se espera e convicção do que não se vê (Hb 11:1); confiança em Deus.",
+    "pecado": "Errar o alvo: toda desobediência à vontade de Deus (Rm 3:23).",
+    "salvação": "Livramento do pecado e da condenação, dado por Deus pela graça, mediante a fé em Jesus (Ef 2:8-9).",
+    "parábola": "História curta do dia a dia que Jesus usava para ensinar verdades espirituais.",
+    "gentio": "Quem não é judeu; o evangelho também é para todos os povos (Rm 1:16).",
+    "amém": "'Assim seja', 'é verdade' — concordância com o que foi dito.",
+    "aleluia": "'Louvai ao Senhor' (hebraico).",
+    "hosana": "'Salva, por favor!' — clamor de louvor na entrada de Jesus em Jerusalém (Mt 21:9).",
+    "emanuel": "'Deus conosco' — nome profético de Jesus (Is 7:14; Mt 1:23).",
+    "selah": "Palavra dos Salmos (traduzida às vezes como 'pausa'): provável indicação musical para parar e refletir.",
+    "dízimo": "A décima parte oferecida a Deus (Ml 3:10), sinal de gratidão e confiança.",
+    "jejum": "Abster-se de alimento por um tempo para buscar a Deus com mais dedicação (Mt 6:16-18).",
+    "uncao": "Separar alguém para Deus com óleo; simboliza a capacitação do Espírito.",
+    "sinagoga": "Local judeu de reunião, leitura das Escrituras e oração.",
+    "sinédrio": "O conselho supremo judeu que julgou Jesus.",
+    "escriba": "Estudioso e copista da Lei de Moisés.",
+    "publicano": "Cobrador de impostos para Roma, desprezado pelos judeus (ex.: Mateus e Zaqueu).",
+    "samaritano": "Povo vizinho e rival dos judeus; Jesus usou um samaritano como exemplo de amor ao próximo (Lc 10).",
+    "reino": "O reinado de Deus: já presente em Jesus e que será completo na Sua volta (Mt 6:10).",
+    "ressurreição": "Voltar da morte para a vida; Jesus ressuscitou e garante a ressurreição dos que creem (1Co 15:20)."
+  },
+  "diarios": [
+    "JHN 3:16",
+    "PSA 23:1",
+    "PHP 4:13",
+    "JER 29:11",
+    "ROM 8:28",
+    "PRO 3:5-6",
+    "ISA 41:10",
+    "MAT 11:28",
+    "PSA 46:1",
+    "JOS 1:9",
+    "ROM 12:2",
+    "GAL 5:22-23",
+    "PHP 4:6-7",
+    "2TI 1:7",
+    "PSA 119:105",
+    "MAT 6:33",
+    "1CO 13:4",
+    "LAM 3:22-23",
+    "ISA 40:31",
+    "PSA 37:4",
+    "PSA 91:1",
+    "JHN 14:6",
+    "JHN 14:27",
+    "ROM 5:8",
+    "EPH 2:8",
+    "HEB 11:1",
+    "JAS 1:5",
+    "1PE 5:7",
+    "PSA 27:1",
+    "PSA 121:1-2",
+    "MAT 5:14",
+    "MAT 5:9",
+    "MAT 7:7",
+    "MRK 10:27",
+    "LUK 1:37",
+    "JHN 8:32",
+    "JHN 10:10",
+    "JHN 15:5",
+    "JHN 16:33",
+    "ACT 1:8",
+    "ROM 10:9",
+    "ROM 15:13",
+    "1CO 10:13",
+    "2CO 5:17",
+    "2CO 12:9",
+    "GAL 2:20",
+    "EPH 4:32",
+    "EPH 6:10",
+    "PHP 1:6",
+    "COL 3:23",
+    "1TH 5:16-18",
+    "HEB 4:16",
+    "HEB 12:1-2",
+    "HEB 13:5",
+    "JAS 4:8",
+    "1PE 2:9",
+    "1JN 1:9",
+    "1JN 4:19",
+    "REV 21:4",
+    "REV 3:20",
+    "GEN 1:1",
+    "GEN 28:15",
+    "EXO 14:14",
+    "NUM 6:24-26",
+    "DEU 31:6",
+    "1SA 16:7",
+    "2CH 7:14",
+    "NEH 8:10",
+    "JOB 19:25",
+    "PSA 1:1-2",
+    "PSA 4:8",
+    "PSA 16:11",
+    "PSA 19:14",
+    "PSA 30:5",
+    "PSA 32:8",
+    "PSA 34:8",
+    "PSA 34:18",
+    "PSA 51:10",
+    "PSA 55:22",
+    "PSA 62:1",
+    "PSA 73:26",
+    "PSA 84:11",
+    "PSA 90:12",
+    "PSA 100:4",
+    "PSA 103:2",
+    "PSA 118:24",
+    "PSA 139:14",
+    "PSA 143:8",
+    "PSA 145:18",
+    "PSA 147:3",
+    "PRO 4:23",
+    "PRO 16:3",
+    "PRO 18:10",
+    "PRO 22:6",
+    "ECC 3:1",
+    "ISA 26:3",
+    "ISA 43:2",
+    "ISA 53:5",
+    "ISA 55:8-9",
+    "ISA 58:11",
+    "JER 17:7",
+    "JER 33:3",
+    "EZK 36:26",
+    "DAN 2:20",
+    "MIC 6:8",
+    "NAM 1:7",
+    "HAB 3:17-18",
+    "ZEP 3:17",
+    "ZEC 4:6",
+    "MAL 3:10",
+    "MAT 5:16",
+    "MAT 6:34",
+    "MAT 22:37-39",
+    "MAT 28:20",
+    "MRK 11:24",
+    "LUK 6:31",
+    "LUK 6:38",
+    "JHN 1:12",
+    "JHN 11:25",
+    "JHN 13:34",
+    "ROM 6:23",
+    "ROM 8:1",
+    "ROM 8:31",
+    "ROM 8:38-39",
+    "ROM 12:12",
+    "1CO 15:58",
+    "1CO 16:14",
+    "2CO 4:16-18",
+    "GAL 6:9",
+    "EPH 3:20",
+    "PHP 2:3-4",
+    "PHP 4:8",
+    "PHP 4:19",
+    "COL 3:2",
+    "2TH 3:3",
+    "1TI 4:12",
+    "2TI 3:16-17",
+    "TIT 2:11",
+    "HEB 10:23",
+    "JAS 1:2-3",
+    "JAS 1:22",
+    "1PE 3:15",
+    "2PE 3:9",
+    "1JN 3:18",
+    "1JN 4:18",
+    "JUD 1:24-25",
+    "REV 22:13",
+    "PSA 46:10",
+    "PSA 119:11",
+    "ISA 9:6"
+  ],
+  "desafios": [
+    "Envie uma mensagem de encorajamento a alguém hoje.",
+    "Separe 5 minutos em silêncio só para agradecer a Deus.",
+    "Leia o versículo do dia em voz alta três vezes e tente decorá-lo.",
+    "Peça perdão ou perdoe alguém — mesmo que seja só em oração.",
+    "Faça uma boa ação em segredo, sem contar para ninguém (Mt 6:3-4).",
+    "Ore por uma pessoa que você normalmente esquece.",
+    "Escreva 3 motivos de gratidão antes de dormir.",
+    "Evite reclamar o dia todo (Fp 2:14).",
+    "Leia um salmo inteiro antes de pegar o celular.",
+    "Conte a alguém algo que Deus fez por você.",
+    "Escute mais do que fala hoje (Tg 1:19).",
+    "Leia um capítulo de Provérbios correspondente ao dia do mês.",
+    "Ore pela sua família pelo nome, um por um.",
+    "Ajude alguém sem esperar nada em troca.",
+    "Troque 15 minutos de redes sociais por leitura bíblica."
+  ],
+  "historias": [
+    [
+      "A criação do mundo",
+      "GEN",
+      1,
+      1,
+      31,
+      "Começo"
+    ],
+    [
+      "O jardim do Éden",
+      "GEN",
+      2,
+      4,
+      25,
+      "Começo"
+    ],
+    [
+      "A queda: a serpente e o fruto",
+      "GEN",
+      3,
+      1,
+      24,
+      "Começo"
+    ],
+    [
+      "Caim e Abel",
+      "GEN",
+      4,
+      1,
+      16,
+      "Começo"
+    ],
+    [
+      "Enoque andou com Deus",
+      "GEN",
+      5,
+      21,
+      24,
+      "Começo"
+    ],
+    [
+      "Noé constrói a arca",
+      "GEN",
+      6,
+      9,
+      22,
+      "Começo"
+    ],
+    [
+      "O dilúvio",
+      "GEN",
+      7,
+      1,
+      24,
+      "Começo"
+    ],
+    [
+      "A pomba e o fim do dilúvio",
+      "GEN",
+      8,
+      1,
+      22,
+      "Começo"
+    ],
+    [
+      "O arco-íris da aliança",
+      "GEN",
+      9,
+      8,
+      17,
+      "Começo"
+    ],
+    [
+      "A torre de Babel",
+      "GEN",
+      11,
+      1,
+      9,
+      "Começo"
+    ],
+    [
+      "O chamado de Abrão",
+      "GEN",
+      12,
+      1,
+      9,
+      "Patriarcas"
+    ],
+    [
+      "Abrão e Ló se separam",
+      "GEN",
+      13,
+      1,
+      18,
+      "Patriarcas"
+    ],
+    [
+      "Abrão e Melquisedeque",
+      "GEN",
+      14,
+      17,
+      24,
+      "Patriarcas"
+    ],
+    [
+      "A promessa das estrelas",
+      "GEN",
+      15,
+      1,
+      21,
+      "Patriarcas"
+    ],
+    [
+      "Agar e Ismael no deserto",
+      "GEN",
+      16,
+      1,
+      16,
+      "Patriarcas"
+    ],
+    [
+      "Três visitantes e a promessa de Isaque",
+      "GEN",
+      18,
+      1,
+      15,
+      "Patriarcas"
+    ],
+    [
+      "Abraão intercede por Sodoma",
+      "GEN",
+      18,
+      16,
+      33,
+      "Patriarcas"
+    ],
+    [
+      "Sodoma e Gomorra",
+      "GEN",
+      19,
+      12,
+      29,
+      "Patriarcas"
+    ],
+    [
+      "O nascimento de Isaque",
+      "GEN",
+      21,
+      1,
+      21,
+      "Patriarcas"
+    ],
+    [
+      "Deus prova Abraão no monte Moriá",
+      "GEN",
+      22,
+      1,
+      19,
+      "Patriarcas"
+    ],
+    [
+      "Uma esposa para Isaque",
+      "GEN",
+      24,
+      1,
+      67,
+      "Patriarcas"
+    ],
+    [
+      "Esaú vende o direito de primogenitura",
+      "GEN",
+      25,
+      19,
+      34,
+      "Patriarcas"
+    ],
+    [
+      "Jacó recebe a bênção",
+      "GEN",
+      27,
+      1,
+      40,
+      "Patriarcas"
+    ],
+    [
+      "A escada de Jacó",
+      "GEN",
+      28,
+      10,
+      22,
+      "Patriarcas"
+    ],
+    [
+      "Jacó, Raquel e Lia",
+      "GEN",
+      29,
+      1,
+      30,
+      "Patriarcas"
+    ],
+    [
+      "Jacó luta com Deus em Peniel",
+      "GEN",
+      32,
+      22,
+      32,
+      "Patriarcas"
+    ],
+    [
+      "Jacó e Esaú se reconciliam",
+      "GEN",
+      33,
+      1,
+      20,
+      "Patriarcas"
+    ],
+    [
+      "José e seus sonhos",
+      "GEN",
+      37,
+      1,
+      11,
+      "José"
+    ],
+    [
+      "José vendido pelos irmãos",
+      "GEN",
+      37,
+      12,
+      36,
+      "José"
+    ],
+    [
+      "José na casa de Potifar",
+      "GEN",
+      39,
+      1,
+      23,
+      "José"
+    ],
+    [
+      "José interpreta os sonhos dos presos",
+      "GEN",
+      40,
+      1,
+      23,
+      "José"
+    ],
+    [
+      "José diante do Faraó",
+      "GEN",
+      41,
+      1,
+      57,
+      "José"
+    ],
+    [
+      "Os irmãos de José vão ao Egito",
+      "GEN",
+      42,
+      1,
+      38,
+      "José"
+    ],
+    [
+      "A taça na saca de Benjamim",
+      "GEN",
+      44,
+      1,
+      34,
+      "José"
+    ],
+    [
+      "José se revela aos irmãos",
+      "GEN",
+      45,
+      1,
+      28,
+      "José"
+    ],
+    [
+      "Jacó desce ao Egito",
+      "GEN",
+      46,
+      1,
+      34,
+      "José"
+    ],
+    [
+      "Jacó abençoa seus filhos",
+      "GEN",
+      49,
+      1,
+      33,
+      "José"
+    ],
+    [
+      "José perdoa os irmãos",
+      "GEN",
+      50,
+      15,
+      26,
+      "José"
+    ],
+    [
+      "Os hebreus escravizados no Egito",
+      "EXO",
+      1,
+      1,
+      22,
+      "Êxodo"
+    ],
+    [
+      "Moisés salvo das águas",
+      "EXO",
+      2,
+      1,
+      10,
+      "Êxodo"
+    ],
+    [
+      "Moisés foge para Midiã",
+      "EXO",
+      2,
+      11,
+      25,
+      "Êxodo"
+    ],
+    [
+      "A sarça ardente",
+      "EXO",
+      3,
+      1,
+      22,
+      "Êxodo"
+    ],
+    [
+      "Os sinais dados a Moisés",
+      "EXO",
+      4,
+      1,
+      17,
+      "Êxodo"
+    ],
+    [
+      "Moisés e Arão diante do Faraó",
+      "EXO",
+      5,
+      1,
+      23,
+      "Êxodo"
+    ],
+    [
+      "A vara que virou serpente e a água em sangue",
+      "EXO",
+      7,
+      8,
+      25,
+      "Êxodo"
+    ],
+    [
+      "Rãs, piolhos e moscas",
+      "EXO",
+      8,
+      1,
+      32,
+      "Êxodo"
+    ],
+    [
+      "Peste, úlceras e granizo",
+      "EXO",
+      9,
+      1,
+      35,
+      "Êxodo"
+    ],
+    [
+      "Gafanhotos e trevas",
+      "EXO",
+      10,
+      1,
+      29,
+      "Êxodo"
+    ],
+    [
+      "A primeira Páscoa",
+      "EXO",
+      12,
+      1,
+      28,
+      "Êxodo"
+    ],
+    [
+      "A saída do Egito",
+      "EXO",
+      12,
+      29,
+      42,
+      "Êxodo"
+    ],
+    [
+      "A coluna de nuvem e de fogo",
+      "EXO",
+      13,
+      17,
+      22,
+      "Êxodo"
+    ],
+    [
+      "A travessia do mar",
+      "EXO",
+      14,
+      1,
+      31,
+      "Êxodo"
+    ],
+    [
+      "O cântico de Moisés e de Miriam",
+      "EXO",
+      15,
+      1,
+      21,
+      "Êxodo"
+    ],
+    [
+      "As águas amargas de Mara",
+      "EXO",
+      15,
+      22,
+      27,
+      "Êxodo"
+    ],
+    [
+      "O maná e as codornizes",
+      "EXO",
+      16,
+      1,
+      36,
+      "Êxodo"
+    ],
+    [
+      "Água da rocha",
+      "EXO",
+      17,
+      1,
+      7,
+      "Êxodo"
+    ],
+    [
+      "As mãos erguidas de Moisés",
+      "EXO",
+      17,
+      8,
+      16,
+      "Êxodo"
+    ],
+    [
+      "O conselho de Jetro",
+      "EXO",
+      18,
+      13,
+      27,
+      "Êxodo"
+    ],
+    [
+      "Deus desce no monte Sinai",
+      "EXO",
+      19,
+      1,
+      25,
+      "Êxodo"
+    ],
+    [
+      "Os Dez Mandamentos",
+      "EXO",
+      20,
+      1,
+      21,
+      "Êxodo"
+    ],
+    [
+      "O bezerro de ouro",
+      "EXO",
+      32,
+      1,
+      35,
+      "Êxodo"
+    ],
+    [
+      "Moisés vê a glória de Deus",
+      "EXO",
+      33,
+      12,
+      23,
+      "Êxodo"
+    ],
+    [
+      "O rosto brilhante de Moisés",
+      "EXO",
+      34,
+      29,
+      35,
+      "Êxodo"
+    ],
+    [
+      "A glória enche o tabernáculo",
+      "EXO",
+      40,
+      34,
+      38,
+      "Êxodo"
+    ],
+    [
+      "Nadabe e Abiú",
+      "LEV",
+      10,
+      1,
+      7,
+      "Deserto"
+    ],
+    [
+      "A bênção sacerdotal",
+      "NUM",
+      6,
+      22,
+      27,
+      "Deserto"
+    ],
+    [
+      "Os doze espias",
+      "NUM",
+      13,
+      1,
+      33,
+      "Deserto"
+    ],
+    [
+      "O povo se recusa a entrar",
+      "NUM",
+      14,
+      1,
+      45,
+      "Deserto"
+    ],
+    [
+      "A rebelião de Coré",
+      "NUM",
+      16,
+      1,
+      35,
+      "Deserto"
+    ],
+    [
+      "A vara de Arão floresce",
+      "NUM",
+      17,
+      1,
+      13,
+      "Deserto"
+    ],
+    [
+      "Moisés bate na rocha",
+      "NUM",
+      20,
+      1,
+      13,
+      "Deserto"
+    ],
+    [
+      "A serpente de bronze",
+      "NUM",
+      21,
+      4,
+      9,
+      "Deserto"
+    ],
+    [
+      "Balaão e a jumenta",
+      "NUM",
+      22,
+      21,
+      41,
+      "Deserto"
+    ],
+    [
+      "Ouve, Israel: o grande mandamento",
+      "DEU",
+      6,
+      1,
+      25,
+      "Deserto"
+    ],
+    [
+      "Escolhe a vida",
+      "DEU",
+      30,
+      11,
+      20,
+      "Deserto"
+    ],
+    [
+      "A morte de Moisés",
+      "DEU",
+      34,
+      1,
+      12,
+      "Deserto"
+    ],
+    [
+      "Sê forte e corajoso: o chamado de Josué",
+      "JOS",
+      1,
+      1,
+      18,
+      "Conquista"
+    ],
+    [
+      "Raabe e os espias",
+      "JOS",
+      2,
+      1,
+      24,
+      "Conquista"
+    ],
+    [
+      "A travessia do Jordão",
+      "JOS",
+      3,
+      1,
+      17,
+      "Conquista"
+    ],
+    [
+      "As doze pedras do memorial",
+      "JOS",
+      4,
+      1,
+      24,
+      "Conquista"
+    ],
+    [
+      "As muralhas de Jericó",
+      "JOS",
+      6,
+      1,
+      27,
+      "Conquista"
+    ],
+    [
+      "O pecado de Acã",
+      "JOS",
+      7,
+      1,
+      26,
+      "Conquista"
+    ],
+    [
+      "O sol para em Gibeom",
+      "JOS",
+      10,
+      1,
+      15,
+      "Conquista"
+    ],
+    [
+      "Eu e a minha casa serviremos ao SENHOR",
+      "JOS",
+      24,
+      1,
+      28,
+      "Conquista"
+    ],
+    [
+      "Eúde, o juiz canhoto",
+      "JDG",
+      3,
+      12,
+      30,
+      "Juízes"
+    ],
+    [
+      "Débora e Baraque",
+      "JDG",
+      4,
+      1,
+      24,
+      "Juízes"
+    ],
+    [
+      "O chamado de Gideão",
+      "JDG",
+      6,
+      11,
+      40,
+      "Juízes"
+    ],
+    [
+      "Os trezentos de Gideão",
+      "JDG",
+      7,
+      1,
+      25,
+      "Juízes"
+    ],
+    [
+      "O nascimento de Sansão",
+      "JDG",
+      13,
+      1,
+      25,
+      "Juízes"
+    ],
+    [
+      "Sansão e o leão",
+      "JDG",
+      14,
+      1,
+      20,
+      "Juízes"
+    ],
+    [
+      "Sansão e Dalila",
+      "JDG",
+      16,
+      4,
+      31,
+      "Juízes"
+    ],
+    [
+      "Rute escolhe ficar com Noemi",
+      "RUT",
+      1,
+      1,
+      22,
+      "Rute"
+    ],
+    [
+      "Rute no campo de Boaz",
+      "RUT",
+      2,
+      1,
+      23,
+      "Rute"
+    ],
+    [
+      "Rute na eira",
+      "RUT",
+      3,
+      1,
+      18,
+      "Rute"
+    ],
+    [
+      "Boaz resgata Rute",
+      "RUT",
+      4,
+      1,
+      22,
+      "Rute"
+    ],
+    [
+      "A oração de Ana",
+      "1SA",
+      1,
+      1,
+      28,
+      "Reis"
+    ],
+    [
+      "O cântico de Ana",
+      "1SA",
+      2,
+      1,
+      11,
+      "Reis"
+    ],
+    [
+      "Deus chama o menino Samuel",
+      "1SA",
+      3,
+      1,
+      21,
+      "Reis"
+    ],
+    [
+      "A arca tomada pelos filisteus",
+      "1SA",
+      4,
+      1,
+      22,
+      "Reis"
+    ],
+    [
+      "Dagom cai diante da arca",
+      "1SA",
+      5,
+      1,
+      12,
+      "Reis"
+    ],
+    [
+      "O povo pede um rei",
+      "1SA",
+      8,
+      1,
+      22,
+      "Reis"
+    ],
+    [
+      "Saul ungido rei",
+      "1SA",
+      10,
+      1,
+      27,
+      "Reis"
+    ],
+    [
+      "Obedecer é melhor que sacrificar",
+      "1SA",
+      15,
+      10,
+      35,
+      "Reis"
+    ],
+    [
+      "Davi ungido por Samuel",
+      "1SA",
+      16,
+      1,
+      13,
+      "Davi"
+    ],
+    [
+      "Davi toca harpa para Saul",
+      "1SA",
+      16,
+      14,
+      23,
+      "Davi"
+    ],
+    [
+      "Davi e Golias",
+      "1SA",
+      17,
+      32,
+      58,
+      "Davi"
+    ],
+    [
+      "A amizade de Davi e Jônatas",
+      "1SA",
+      18,
+      1,
+      16,
+      "Davi"
+    ],
+    [
+      "Jônatas protege Davi",
+      "1SA",
+      20,
+      1,
+      42,
+      "Davi"
+    ],
+    [
+      "Davi poupa Saul na caverna",
+      "1SA",
+      24,
+      1,
+      22,
+      "Davi"
+    ],
+    [
+      "Abigail acalma Davi",
+      "1SA",
+      25,
+      14,
+      42,
+      "Davi"
+    ],
+    [
+      "Davi poupa Saul de novo",
+      "1SA",
+      26,
+      1,
+      25,
+      "Davi"
+    ],
+    [
+      "Davi se fortalece no SENHOR em Ziclague",
+      "1SA",
+      30,
+      1,
+      25,
+      "Davi"
+    ],
+    [
+      "A morte de Saul e Jônatas",
+      "1SA",
+      31,
+      1,
+      13,
+      "Davi"
+    ],
+    [
+      "Davi lamenta por Saul e Jônatas",
+      "2SA",
+      1,
+      17,
+      27,
+      "Davi"
+    ],
+    [
+      "Davi rei sobre todo Israel",
+      "2SA",
+      5,
+      1,
+      12,
+      "Davi"
+    ],
+    [
+      "Davi dança diante da arca",
+      "2SA",
+      6,
+      12,
+      23,
+      "Davi"
+    ],
+    [
+      "A promessa de Deus a Davi",
+      "2SA",
+      7,
+      1,
+      29,
+      "Davi"
+    ],
+    [
+      "Davi e Mefibosete",
+      "2SA",
+      9,
+      1,
+      13,
+      "Davi"
+    ],
+    [
+      "Davi e Bate-Seba",
+      "2SA",
+      11,
+      1,
+      27,
+      "Davi"
+    ],
+    [
+      "Natã repreende Davi",
+      "2SA",
+      12,
+      1,
+      25,
+      "Davi"
+    ],
+    [
+      "Absalão rouba o coração do povo",
+      "2SA",
+      15,
+      1,
+      18,
+      "Davi"
+    ],
+    [
+      "A morte de Absalão",
+      "2SA",
+      18,
+      1,
+      33,
+      "Davi"
+    ],
+    [
+      "Salomão pede sabedoria",
+      "1KI",
+      3,
+      1,
+      15,
+      "Salomão"
+    ],
+    [
+      "Salomão e as duas mães",
+      "1KI",
+      3,
+      16,
+      28,
+      "Salomão"
+    ],
+    [
+      "A dedicação do templo",
+      "1KI",
+      8,
+      22,
+      30,
+      "Salomão"
+    ],
+    [
+      "A rainha de Sabá visita Salomão",
+      "1KI",
+      10,
+      1,
+      13,
+      "Salomão"
+    ],
+    [
+      "O reino se divide",
+      "1KI",
+      12,
+      1,
+      20,
+      "Salomão"
+    ],
+    [
+      "Elias alimentado pelos corvos",
+      "1KI",
+      17,
+      1,
+      7,
+      "Elias e Eliseu"
+    ],
+    [
+      "Elias e a viúva de Sarepta",
+      "1KI",
+      17,
+      8,
+      24,
+      "Elias e Eliseu"
+    ],
+    [
+      "Elias e os profetas de Baal no Carmelo",
+      "1KI",
+      18,
+      20,
+      40,
+      "Elias e Eliseu"
+    ],
+    [
+      "A pequena nuvem e a chuva",
+      "1KI",
+      18,
+      41,
+      46,
+      "Elias e Eliseu"
+    ],
+    [
+      "Elias no deserto e a voz mansa",
+      "1KI",
+      19,
+      1,
+      18,
+      "Elias e Eliseu"
+    ],
+    [
+      "O chamado de Eliseu",
+      "1KI",
+      19,
+      19,
+      21,
+      "Elias e Eliseu"
+    ],
+    [
+      "A vinha de Nabote",
+      "1KI",
+      21,
+      1,
+      29,
+      "Elias e Eliseu"
+    ],
+    [
+      "Elias levado ao céu",
+      "2KI",
+      2,
+      1,
+      14,
+      "Elias e Eliseu"
+    ],
+    [
+      "O azeite da viúva",
+      "2KI",
+      4,
+      1,
+      7,
+      "Elias e Eliseu"
+    ],
+    [
+      "A sunamita e seu filho",
+      "2KI",
+      4,
+      8,
+      37,
+      "Elias e Eliseu"
+    ],
+    [
+      "Naamã curado da lepra",
+      "2KI",
+      5,
+      1,
+      19,
+      "Elias e Eliseu"
+    ],
+    [
+      "O machado que flutuou",
+      "2KI",
+      6,
+      1,
+      7,
+      "Elias e Eliseu"
+    ],
+    [
+      "Os carros de fogo ao redor de Eliseu",
+      "2KI",
+      6,
+      8,
+      23,
+      "Elias e Eliseu"
+    ],
+    [
+      "Os quatro leprosos e o acampamento vazio",
+      "2KI",
+      7,
+      3,
+      20,
+      "Elias e Eliseu"
+    ],
+    [
+      "O menino rei Joás",
+      "2KI",
+      11,
+      1,
+      21,
+      "Reis"
+    ],
+    [
+      "Ezequias e o anjo do SENHOR",
+      "2KI",
+      19,
+      14,
+      37,
+      "Reis"
+    ],
+    [
+      "Deus acrescenta quinze anos a Ezequias",
+      "2KI",
+      20,
+      1,
+      11,
+      "Reis"
+    ],
+    [
+      "Josias encontra o livro da Lei",
+      "2KI",
+      22,
+      1,
+      20,
+      "Reis"
+    ],
+    [
+      "A queda de Jerusalém",
+      "2KI",
+      25,
+      1,
+      21,
+      "Reis"
+    ],
+    [
+      "Josafá: a batalha é de Deus",
+      "2CH",
+      20,
+      1,
+      30,
+      "Reis"
+    ],
+    [
+      "Ciro manda reconstruir o templo",
+      "EZR",
+      1,
+      1,
+      11,
+      "Volta do exílio"
+    ],
+    [
+      "A pedra fundamental do templo",
+      "EZR",
+      3,
+      8,
+      13,
+      "Volta do exílio"
+    ],
+    [
+      "A oração de Neemias",
+      "NEH",
+      1,
+      1,
+      11,
+      "Volta do exílio"
+    ],
+    [
+      "Neemias diante do rei",
+      "NEH",
+      2,
+      1,
+      20,
+      "Volta do exílio"
+    ],
+    [
+      "Trabalhando com uma mão e a espada na outra",
+      "NEH",
+      4,
+      1,
+      23,
+      "Volta do exílio"
+    ],
+    [
+      "O muro terminado em 52 dias",
+      "NEH",
+      6,
+      15,
+      16,
+      "Volta do exílio"
+    ],
+    [
+      "Esdras lê a Lei ao povo",
+      "NEH",
+      8,
+      1,
+      12,
+      "Volta do exílio"
+    ],
+    [
+      "Ester se torna rainha",
+      "EST",
+      2,
+      1,
+      23,
+      "Ester"
+    ],
+    [
+      "Para um momento como este",
+      "EST",
+      4,
+      1,
+      17,
+      "Ester"
+    ],
+    [
+      "Ester diante do rei",
+      "EST",
+      5,
+      1,
+      14,
+      "Ester"
+    ],
+    [
+      "A noite sem sono do rei",
+      "EST",
+      6,
+      1,
+      14,
+      "Ester"
+    ],
+    [
+      "Hamã é desmascarado",
+      "EST",
+      7,
+      1,
+      10,
+      "Ester"
+    ],
+    [
+      "Jó perde tudo",
+      "JOB",
+      1,
+      1,
+      22,
+      "Jó"
+    ],
+    [
+      "Deus responde a Jó do redemoinho",
+      "JOB",
+      38,
+      1,
+      18,
+      "Jó"
+    ],
+    [
+      "Deus restaura Jó",
+      "JOB",
+      42,
+      1,
+      17,
+      "Jó"
+    ],
+    [
+      "O chamado de Isaías",
+      "ISA",
+      6,
+      1,
+      13,
+      "Profetas"
+    ],
+    [
+      "O servo sofredor",
+      "ISA",
+      53,
+      1,
+      12,
+      "Profetas"
+    ],
+    [
+      "O chamado de Jeremias",
+      "JER",
+      1,
+      4,
+      19,
+      "Profetas"
+    ],
+    [
+      "Jeremias na casa do oleiro",
+      "JER",
+      18,
+      1,
+      12,
+      "Profetas"
+    ],
+    [
+      "Jeremias tirado da cisterna",
+      "JER",
+      38,
+      1,
+      13,
+      "Profetas"
+    ],
+    [
+      "O vale de ossos secos",
+      "EZK",
+      37,
+      1,
+      14,
+      "Profetas"
+    ],
+    [
+      "Daniel recusa a comida do rei",
+      "DAN",
+      1,
+      1,
+      21,
+      "Daniel"
+    ],
+    [
+      "O sonho da estátua",
+      "DAN",
+      2,
+      24,
+      49,
+      "Daniel"
+    ],
+    [
+      "A fornalha ardente",
+      "DAN",
+      3,
+      1,
+      30,
+      "Daniel"
+    ],
+    [
+      "Nabucodonosor come capim",
+      "DAN",
+      4,
+      28,
+      37,
+      "Daniel"
+    ],
+    [
+      "A escrita na parede",
+      "DAN",
+      5,
+      1,
+      31,
+      "Daniel"
+    ],
+    [
+      "Daniel na cova dos leões",
+      "DAN",
+      6,
+      1,
+      28,
+      "Daniel"
+    ],
+    [
+      "Oseias e o amor que não desiste",
+      "HOS",
+      3,
+      1,
+      5,
+      "Profetas"
+    ],
+    [
+      "Jonas foge de Deus",
+      "JON",
+      1,
+      1,
+      17,
+      "Jonas"
+    ],
+    [
+      "Jonas no ventre do peixe",
+      "JON",
+      2,
+      1,
+      10,
+      "Jonas"
+    ],
+    [
+      "Nínive se arrepende",
+      "JON",
+      3,
+      1,
+      10,
+      "Jonas"
+    ],
+    [
+      "Jonas e a planta",
+      "JON",
+      4,
+      1,
+      11,
+      "Jonas"
+    ],
+    [
+      "Ainda que a figueira não floresça",
+      "HAB",
+      3,
+      17,
+      19,
+      "Profetas"
+    ],
+    [
+      "O anjo anuncia o nascimento de João",
+      "LUK",
+      1,
+      5,
+      25,
+      "Nascimento de Jesus"
+    ],
+    [
+      "O anjo visita Maria",
+      "LUK",
+      1,
+      26,
+      38,
+      "Nascimento de Jesus"
+    ],
+    [
+      "Maria visita Isabel",
+      "LUK",
+      1,
+      39,
+      56,
+      "Nascimento de Jesus"
+    ],
+    [
+      "O sonho de José",
+      "MAT",
+      1,
+      18,
+      25,
+      "Nascimento de Jesus"
+    ],
+    [
+      "O nascimento de Jesus em Belém",
+      "LUK",
+      2,
+      1,
+      7,
+      "Nascimento de Jesus"
+    ],
+    [
+      "Os pastores e os anjos",
+      "LUK",
+      2,
+      8,
+      20,
+      "Nascimento de Jesus"
+    ],
+    [
+      "Simeão e Ana no templo",
+      "LUK",
+      2,
+      21,
+      40,
+      "Nascimento de Jesus"
+    ],
+    [
+      "Os magos do Oriente",
+      "MAT",
+      2,
+      1,
+      12,
+      "Nascimento de Jesus"
+    ],
+    [
+      "A fuga para o Egito",
+      "MAT",
+      2,
+      13,
+      23,
+      "Nascimento de Jesus"
+    ],
+    [
+      "Jesus aos doze anos no templo",
+      "LUK",
+      2,
+      41,
+      52,
+      "Nascimento de Jesus"
+    ],
+    [
+      "João Batista no deserto",
+      "MAT",
+      3,
+      1,
+      12,
+      "Jesus"
+    ],
+    [
+      "O batismo de Jesus",
+      "MAT",
+      3,
+      13,
+      17,
+      "Jesus"
+    ],
+    [
+      "A tentação no deserto",
+      "MAT",
+      4,
+      1,
+      11,
+      "Jesus"
+    ],
+    [
+      "Jesus chama os primeiros discípulos",
+      "MAT",
+      4,
+      18,
+      22,
+      "Jesus"
+    ],
+    [
+      "As bem-aventuranças",
+      "MAT",
+      5,
+      1,
+      16,
+      "Jesus"
+    ],
+    [
+      "O Pai-Nosso",
+      "MAT",
+      6,
+      5,
+      15,
+      "Jesus"
+    ],
+    [
+      "Não andeis ansiosos",
+      "MAT",
+      6,
+      25,
+      34,
+      "Jesus"
+    ],
+    [
+      "A casa na rocha",
+      "MAT",
+      7,
+      24,
+      29,
+      "Jesus"
+    ],
+    [
+      "Nicodemos visita Jesus à noite",
+      "JHN",
+      3,
+      1,
+      21,
+      "Jesus"
+    ],
+    [
+      "A mulher samaritana no poço",
+      "JHN",
+      4,
+      1,
+      42,
+      "Jesus"
+    ],
+    [
+      "Jesus em Nazaré",
+      "LUK",
+      4,
+      14,
+      30,
+      "Jesus"
+    ],
+    [
+      "Mateus, o cobrador de impostos",
+      "MAT",
+      9,
+      9,
+      13,
+      "Jesus"
+    ],
+    [
+      "A mulher pecadora perfuma os pés de Jesus",
+      "LUK",
+      7,
+      36,
+      50,
+      "Jesus"
+    ],
+    [
+      "Marta e Maria",
+      "LUK",
+      10,
+      38,
+      42,
+      "Jesus"
+    ],
+    [
+      "Zaqueu na árvore",
+      "LUK",
+      19,
+      1,
+      10,
+      "Jesus"
+    ],
+    [
+      "Jesus abençoa as crianças",
+      "MRK",
+      10,
+      13,
+      16,
+      "Jesus"
+    ],
+    [
+      "O jovem rico",
+      "MRK",
+      10,
+      17,
+      31,
+      "Jesus"
+    ],
+    [
+      "A oferta da viúva pobre",
+      "MRK",
+      12,
+      41,
+      44,
+      "Jesus"
+    ],
+    [
+      "A mulher apanhada em adultério",
+      "JHN",
+      8,
+      1,
+      11,
+      "Jesus"
+    ],
+    [
+      "Eu sou o bom pastor",
+      "JHN",
+      10,
+      1,
+      18,
+      "Jesus"
+    ],
+    [
+      "A transfiguração",
+      "MAT",
+      17,
+      1,
+      13,
+      "Jesus"
+    ],
+    [
+      "Quem é o maior?",
+      "MAT",
+      18,
+      1,
+      14,
+      "Jesus"
+    ],
+    [
+      "Perdoar setenta vezes sete",
+      "MAT",
+      18,
+      21,
+      35,
+      "Jesus"
+    ],
+    [
+      "A água vira vinho em Caná",
+      "JHN",
+      2,
+      1,
+      11,
+      "Milagres"
+    ],
+    [
+      "A pesca maravilhosa",
+      "LUK",
+      5,
+      1,
+      11,
+      "Milagres"
+    ],
+    [
+      "O paralítico descido pelo telhado",
+      "MRK",
+      2,
+      1,
+      12,
+      "Milagres"
+    ],
+    [
+      "O servo do centurião",
+      "MAT",
+      8,
+      5,
+      13,
+      "Milagres"
+    ],
+    [
+      "Jesus acalma a tempestade",
+      "MRK",
+      4,
+      35,
+      41,
+      "Milagres"
+    ],
+    [
+      "O endemoninhado gadareno",
+      "MRK",
+      5,
+      1,
+      20,
+      "Milagres"
+    ],
+    [
+      "A filha de Jairo e a mulher que tocou o manto",
+      "MRK",
+      5,
+      21,
+      43,
+      "Milagres"
+    ],
+    [
+      "O filho da viúva de Naim",
+      "LUK",
+      7,
+      11,
+      17,
+      "Milagres"
+    ],
+    [
+      "A multiplicação dos pães",
+      "JHN",
+      6,
+      1,
+      15,
+      "Milagres"
+    ],
+    [
+      "Jesus anda sobre as águas",
+      "MAT",
+      14,
+      22,
+      33,
+      "Milagres"
+    ],
+    [
+      "A fé da mulher cananeia",
+      "MAT",
+      15,
+      21,
+      28,
+      "Milagres"
+    ],
+    [
+      "O cego de nascença",
+      "JHN",
+      9,
+      1,
+      41,
+      "Milagres"
+    ],
+    [
+      "O paralítico do tanque de Betesda",
+      "JHN",
+      5,
+      1,
+      15,
+      "Milagres"
+    ],
+    [
+      "Os dez leprosos",
+      "LUK",
+      17,
+      11,
+      19,
+      "Milagres"
+    ],
+    [
+      "O cego Bartimeu",
+      "MRK",
+      10,
+      46,
+      52,
+      "Milagres"
+    ],
+    [
+      "A ressurreição de Lázaro",
+      "JHN",
+      11,
+      1,
+      44,
+      "Milagres"
+    ],
+    [
+      "A mulher encurvada",
+      "LUK",
+      13,
+      10,
+      17,
+      "Milagres"
+    ],
+    [
+      "O surdo e gago: Efatá",
+      "MRK",
+      7,
+      31,
+      37,
+      "Milagres"
+    ],
+    [
+      "O menino possesso",
+      "MRK",
+      9,
+      14,
+      29,
+      "Milagres"
+    ],
+    [
+      "A moeda na boca do peixe",
+      "MAT",
+      17,
+      24,
+      27,
+      "Milagres"
+    ],
+    [
+      "Parábola do semeador",
+      "MAT",
+      13,
+      1,
+      23,
+      "Parábolas"
+    ],
+    [
+      "O trigo e o joio",
+      "MAT",
+      13,
+      24,
+      30,
+      "Parábolas"
+    ],
+    [
+      "O grão de mostarda e o fermento",
+      "MAT",
+      13,
+      31,
+      35,
+      "Parábolas"
+    ],
+    [
+      "O tesouro escondido e a pérola",
+      "MAT",
+      13,
+      44,
+      46,
+      "Parábolas"
+    ],
+    [
+      "O bom samaritano",
+      "LUK",
+      10,
+      25,
+      37,
+      "Parábolas"
+    ],
+    [
+      "O amigo que pede pão à meia-noite",
+      "LUK",
+      11,
+      5,
+      13,
+      "Parábolas"
+    ],
+    [
+      "O rico insensato",
+      "LUK",
+      12,
+      13,
+      21,
+      "Parábolas"
+    ],
+    [
+      "A grande ceia",
+      "LUK",
+      14,
+      15,
+      24,
+      "Parábolas"
+    ],
+    [
+      "A ovelha perdida",
+      "LUK",
+      15,
+      1,
+      7,
+      "Parábolas"
+    ],
+    [
+      "A moeda perdida",
+      "LUK",
+      15,
+      8,
+      10,
+      "Parábolas"
+    ],
+    [
+      "O filho pródigo",
+      "LUK",
+      15,
+      11,
+      32,
+      "Parábolas"
+    ],
+    [
+      "O rico e Lázaro",
+      "LUK",
+      16,
+      19,
+      31,
+      "Parábolas"
+    ],
+    [
+      "A viúva persistente",
+      "LUK",
+      18,
+      1,
+      8,
+      "Parábolas"
+    ],
+    [
+      "O fariseu e o publicano",
+      "LUK",
+      18,
+      9,
+      14,
+      "Parábolas"
+    ],
+    [
+      "Os trabalhadores da vinha",
+      "MAT",
+      20,
+      1,
+      16,
+      "Parábolas"
+    ],
+    [
+      "Os dois filhos",
+      "MAT",
+      21,
+      28,
+      32,
+      "Parábolas"
+    ],
+    [
+      "As dez virgens",
+      "MAT",
+      25,
+      1,
+      13,
+      "Parábolas"
+    ],
+    [
+      "Os talentos",
+      "MAT",
+      25,
+      14,
+      30,
+      "Parábolas"
+    ],
+    [
+      "As ovelhas e os bodes",
+      "MAT",
+      25,
+      31,
+      46,
+      "Parábolas"
+    ],
+    [
+      "A entrada triunfal em Jerusalém",
+      "MRK",
+      11,
+      1,
+      11,
+      "Paixão"
+    ],
+    [
+      "Jesus purifica o templo",
+      "MRK",
+      11,
+      15,
+      19,
+      "Paixão"
+    ],
+    [
+      "Maria unge Jesus em Betânia",
+      "JHN",
+      12,
+      1,
+      8,
+      "Paixão"
+    ],
+    [
+      "Jesus lava os pés dos discípulos",
+      "JHN",
+      13,
+      1,
+      17,
+      "Paixão"
+    ],
+    [
+      "A Santa Ceia",
+      "LUK",
+      22,
+      7,
+      23,
+      "Paixão"
+    ],
+    [
+      "Eu sou o caminho",
+      "JHN",
+      14,
+      1,
+      14,
+      "Paixão"
+    ],
+    [
+      "A videira e os ramos",
+      "JHN",
+      15,
+      1,
+      17,
+      "Paixão"
+    ],
+    [
+      "A oração de Jesus pelos seus",
+      "JHN",
+      17,
+      1,
+      26,
+      "Paixão"
+    ],
+    [
+      "Getsêmani",
+      "MAT",
+      26,
+      36,
+      46,
+      "Paixão"
+    ],
+    [
+      "A prisão de Jesus",
+      "JHN",
+      18,
+      1,
+      14,
+      "Paixão"
+    ],
+    [
+      "Pedro nega Jesus",
+      "LUK",
+      22,
+      54,
+      62,
+      "Paixão"
+    ],
+    [
+      "Jesus diante de Pilatos",
+      "JHN",
+      18,
+      28,
+      40,
+      "Paixão"
+    ],
+    [
+      "A crucificação",
+      "LUK",
+      23,
+      26,
+      49,
+      "Paixão"
+    ],
+    [
+      "O ladrão na cruz",
+      "LUK",
+      23,
+      39,
+      43,
+      "Paixão"
+    ],
+    [
+      "O sepultamento de Jesus",
+      "JHN",
+      19,
+      38,
+      42,
+      "Paixão"
+    ],
+    [
+      "O túmulo vazio",
+      "MAT",
+      28,
+      1,
+      10,
+      "Ressurreição"
+    ],
+    [
+      "Jesus aparece a Maria Madalena",
+      "JHN",
+      20,
+      1,
+      18,
+      "Ressurreição"
+    ],
+    [
+      "O caminho de Emaús",
+      "LUK",
+      24,
+      13,
+      35,
+      "Ressurreição"
+    ],
+    [
+      "Tomé vê e crê",
+      "JHN",
+      20,
+      19,
+      31,
+      "Ressurreição"
+    ],
+    [
+      "Café da manhã na praia: Pedro restaurado",
+      "JHN",
+      21,
+      1,
+      19,
+      "Ressurreição"
+    ],
+    [
+      "A grande comissão",
+      "MAT",
+      28,
+      16,
+      20,
+      "Ressurreição"
+    ],
+    [
+      "A ascensão de Jesus",
+      "ACT",
+      1,
+      1,
+      11,
+      "Ressurreição"
+    ],
+    [
+      "Pentecostes: o Espírito Santo desce",
+      "ACT",
+      2,
+      1,
+      13,
+      "Igreja"
+    ],
+    [
+      "O sermão de Pedro e 3 mil batizados",
+      "ACT",
+      2,
+      14,
+      47,
+      "Igreja"
+    ],
+    [
+      "O coxo da Porta Formosa",
+      "ACT",
+      3,
+      1,
+      26,
+      "Igreja"
+    ],
+    [
+      "Pedro e João diante do conselho",
+      "ACT",
+      4,
+      1,
+      31,
+      "Igreja"
+    ],
+    [
+      "Ananias e Safira",
+      "ACT",
+      5,
+      1,
+      11,
+      "Igreja"
+    ],
+    [
+      "Os apóstolos libertos da prisão",
+      "ACT",
+      5,
+      17,
+      42,
+      "Igreja"
+    ],
+    [
+      "Estêvão, o primeiro mártir",
+      "ACT",
+      7,
+      54,
+      60,
+      "Igreja"
+    ],
+    [
+      "Filipe e o eunuco etíope",
+      "ACT",
+      8,
+      26,
+      40,
+      "Igreja"
+    ],
+    [
+      "A conversão de Saulo",
+      "ACT",
+      9,
+      1,
+      22,
+      "Igreja"
+    ],
+    [
+      "Dorcas volta à vida",
+      "ACT",
+      9,
+      36,
+      43,
+      "Igreja"
+    ],
+    [
+      "Pedro e Cornélio",
+      "ACT",
+      10,
+      1,
+      48,
+      "Igreja"
+    ],
+    [
+      "Pedro liberto por um anjo",
+      "ACT",
+      12,
+      1,
+      19,
+      "Igreja"
+    ],
+    [
+      "Paulo e Silas cantam na prisão",
+      "ACT",
+      16,
+      16,
+      40,
+      "Igreja"
+    ],
+    [
+      "Lídia, a vendedora de púrpura",
+      "ACT",
+      16,
+      11,
+      15,
+      "Igreja"
+    ],
+    [
+      "Paulo em Atenas",
+      "ACT",
+      17,
+      16,
+      34,
+      "Igreja"
+    ],
+    [
+      "Êutico cai da janela",
+      "ACT",
+      20,
+      7,
+      12,
+      "Igreja"
+    ],
+    [
+      "Paulo se despede de Éfeso",
+      "ACT",
+      20,
+      17,
+      38,
+      "Igreja"
+    ],
+    [
+      "Paulo diante do rei Agripa",
+      "ACT",
+      26,
+      1,
+      32,
+      "Igreja"
+    ],
+    [
+      "A tempestade e o naufrágio",
+      "ACT",
+      27,
+      13,
+      44,
+      "Igreja"
+    ],
+    [
+      "Paulo em Malta e a víbora",
+      "ACT",
+      28,
+      1,
+      10,
+      "Igreja"
+    ],
+    [
+      "O amor é paciente",
+      "1CO",
+      13,
+      1,
+      13,
+      "Cartas"
+    ],
+    [
+      "A armadura de Deus",
+      "EPH",
+      6,
+      10,
+      20,
+      "Cartas"
+    ],
+    [
+      "Os heróis da fé",
+      "HEB",
+      11,
+      1,
+      40,
+      "Cartas"
+    ],
+    [
+      "Nada nos separa do amor de Deus",
+      "ROM",
+      8,
+      28,
+      39,
+      "Cartas"
+    ],
+    [
+      "João vê Jesus glorificado em Patmos",
+      "REV",
+      1,
+      9,
+      20,
+      "Apocalipse"
+    ],
+    [
+      "O trono no céu",
+      "REV",
+      4,
+      1,
+      11,
+      "Apocalipse"
+    ],
+    [
+      "Novo céu e nova terra",
+      "REV",
+      21,
+      1,
+      7,
+      "Apocalipse"
+    ],
+    [
+      "O rio da vida",
+      "REV",
+      22,
+      1,
+      7,
+      "Apocalipse"
+    ]
+  ]
+}

@@ -1,0 +1,225 @@
+"""Vigia Global Multilíngue + Alerta de Preço/Vaga (qualquer site, RSS/Atom, Google Notícias)."""
+
+from __future__ import annotations
+
+import hashlib
+import html as html_lib
+import logging
+import re
+import unicodedata
+import urllib.parse
+from datetime import datetime
+from email.utils import parsedate_to_datetime
+from typing import Any
+
+import requests
+
+from obot.config import now_brt
+
+logger = logging.getLogger(__name__)
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 obot.jotap/1.0"}
+
+
+def norm(t: str) -> str:
+    t = unicodedata.normalize("NFD", str(t or "").lower())
+    return re.sub(r"[^a-z0-9 ]+", " ", "".join(c for c in t if unicodedata.category(c) != "Mn")).strip()
+
+
+def esc(t: str) -> str:
+    return html_lib.escape(str(t or ""))
+
+
+def clean_html(raw: str) -> str:
+    s = re.sub(r"<(script|style|noscript)\b.*?</\1>", " ", raw or "", flags=re.S | re.I)
+    s = re.sub(r"<[^>]+>", " ", s)
+    return re.sub(r"\s+", " ", html_lib.unescape(s)).strip()
+
+
+def fetch_text(url: str, timeout: int = 20) -> str:
+    r = requests.get(url, headers=HEADERS, timeout=timeout)
+    r.raise_for_status()
+    return r.text
+
+
+def traduzir_pt(texto: str) -> tuple[str, str]:
+    """Traduz automaticamente para português quando o texto vem em outro idioma (gratuito, sem chave)."""
+    t = (texto or "").strip()
+    if not t:
+        return "", ""
+    try:
+        url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt&dt=t&q=" + urllib.parse.quote(t[:1400])
+        r = requests.get(url, timeout=12)
+        if r.status_code == 200:
+            d = r.json()
+            lang = d[2] if len(d) > 2 else ""
+            if lang and not str(lang).startswith("pt"):
+                pt = "".join(seg[0] for seg in d[0] if seg and seg[0])
+                return pt, str(lang)
+    except Exception:
+        pass
+    return t, "pt"
+
+
+def hash_conteudo(titulo: str, resumo: str = "") -> str:
+    base = f"{norm(titulo)[:120]}|{norm(resumo)[:120]}".strip("|")
+    return hashlib.sha1(base.encode("utf-8")).hexdigest()[:12] if base else ""
+
+
+def _parse_feed(xml_txt: str) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    for bloco in re.findall(r"<(?:item|entry)\b.*?</(?:item|entry)>", xml_txt, re.S | re.I)[:25]:
+        t = re.search(r"<title[^>]*>(.*?)</title>", bloco, re.S | re.I)
+        lk = re.search(r"<link>([^<]+)</link>", bloco) or re.search(r"<link[^>]+rel=['\"]alternate['\"][^>]+href=['\"]([^'\"]+)", bloco)
+        if not (t and lk):
+            continue
+        titulo = clean_html(re.sub(r"<!\[CDATA\[|\]\]>", "", t.group(1)))
+        link = lk.group(1).strip()
+        data_txt = ""
+        d = re.search(r"<(?:pubDate|published|updated)[^>]*>([^<]+)<", bloco)
+        if d:
+            try:
+                raw_d = d.group(1).strip()
+                dt_p = parsedate_to_datetime(raw_d) if "," in raw_d else datetime.fromisoformat(raw_d.replace("Z", "+00:00"))
+                data_txt = dt_p.astimezone(now_brt().tzinfo).strftime("%d/%m/%Y %Hh%M")
+            except Exception:
+                pass
+        if titulo and link:
+            out.append({"titulo": titulo[:180], "link": link, "data": data_txt})
+    return out
+
+
+def coletar_pagina(url: str) -> list[dict[str, str]]:
+    """Coleta matérias/posts de qualquer site, canal do YouTube, feed RSS/Atom ou busca do Google Notícias."""
+    sp = urllib.parse.urlsplit(url)
+    if "news.google.com" in sp.netloc.lower() and sp.path.startswith("/search"):
+        rss_url = urllib.parse.urlunsplit((sp.scheme, sp.netloc, "/rss" + sp.path, sp.query, ""))
+        return _parse_feed(fetch_text(rss_url))
+    if "youtube.com" in sp.netloc.lower() and re.search(r"/(?:@|channel/|c/)", sp.path, re.I):
+        from obot.mod_youtube import canal_youtube_rss
+        rss_yt = canal_youtube_rss(url)
+        if rss_yt:
+            return _parse_feed(fetch_text(rss_yt))
+
+    raw = fetch_text(url)
+    if re.match(r"^\s*(?:<\?xml|<rss\b|<feed\b)", raw[:300], re.I):
+        return _parse_feed(raw)
+
+    # Tenta descobrir feed RSS da página inicial
+    if not sp.path.strip("/"):
+        f = re.search(r'<link[^>]+type=["\']application/rss\+xml["\'][^>]+href=["\']([^"\']+)', raw, re.I)
+        if f:
+            try:
+                feed_items = _parse_feed(fetch_text(urllib.parse.urljoin(url, f.group(1))))
+                if feed_items:
+                    return feed_items
+            except Exception:
+                pass
+
+    # Fallback HTML limpo (ignora menus fixos, transparência, login, redes sociais)
+    raw_clean = re.sub(r"<(script|style|noscript)\b.*?</\1>", " ", raw, flags=re.S | re.I)
+    out: list[dict[str, str]] = []
+    vistos: set[str] = set()
+    for href, txt in re.findall(r'<a\b[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', raw_clean, re.S | re.I):
+        titulo = clean_html(txt)
+        if len(titulo) < 20 or re.search(r"^(leia mais|saiba mais|ver mais|acessar|clique aqui)", titulo, re.I):
+            continue
+        link = urllib.parse.urljoin(url, href)
+        if re.search(r"/transparencia/|/servicos/|/secretarias/|/privacidade|/contato|/login|/cadastro|/turismo/|/galeria", link, re.I):
+            continue
+        if link in vistos:
+            continue
+        vistos.add(link)
+        out.append({"titulo": titulo[:180], "link": link, "data": ""})
+        if len(out) >= 25:
+            break
+    return out
+
+
+def extrair_menor_preco(url: str) -> float | None:
+    """Extrai o menor valor em R$ visível na página (para alerta de queda de preço)."""
+    txt = clean_html(fetch_text(url))
+    vals = []
+    for m in re.findall(r"R\$\s*([\d\.]+,\d{2})", txt):
+        try:
+            v = float(m.replace(".", "").replace(",", "."))
+            if v >= 1.0:
+                vals.append(v)
+        except ValueError:
+            pass
+    return min(vals) if vals else None
+
+
+def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
+    """Checa sites/RSS vigiados + alertas de queda de preço deste chat. Silencioso se nada novo."""
+    enviados = 0
+    env_urls = set(ch.get("enviados_urls") or [])
+    env_hashes = set(ch.get("enviados_hashes") or [])
+    ignorar = [norm(w) for w in (ch.get("preferencias") or {}).get("ignorar") or [] if w]
+
+    for v in ch.get("vigias") or []:
+        url = v.get("url", "")
+        if not url:
+            continue
+        try:
+            itens = coletar_pagina(url)
+        except Exception as exc:
+            logger.warning("Vigia falhou em %s: %s", url, exc)
+            continue
+        vistos = set(v.get("vistos") or [])
+        if not v.get("iniciado"):
+            v["vistos"] = [it["link"] for it in itens][-1000:]
+            v["iniciado"] = True
+            continue
+        novos = [it for it in itens if it["link"] not in vistos and it["link"] not in env_urls]
+        for it in novos[:4]:
+            titulo_pt, lang = traduzir_pt(it["titulo"])
+            if any(w and w in norm(titulo_pt) for w in ignorar):
+                continue
+            hc = hash_conteudo(titulo_pt)
+            if hc and hc in env_hashes:
+                continue
+            site = urllib.parse.urlsplit(url).netloc.replace("www.", "")
+            nota_lang = f" <i>(traduzido de {lang})</i>" if lang and lang != "pt" else ""
+            msg = (
+                f"🌍 <b>NOVIDADE · {esc(site)}</b>\n"
+                f'🆕 <a href="{esc(it["link"])}"><b>{esc(titulo_pt)}</b></a>{nota_lang}'
+                + (f"\n🕒 {esc(it['data'])}" if it.get("data") else "")
+            )
+            kb = {
+                "inline_keyboard": [
+                    [
+                        {"text": "👍 Mais assim", "callback_data": f"fb:up:{hc}"},
+                        {"text": "👎 Ignorar tipo", "callback_data": f"fb:dn:{hc}"},
+                        {"text": "🎧 Ouvir", "callback_data": f"tts:{hc}"},
+                    ]
+                ]
+            }
+            ch.setdefault("ultimos_textos", {})[hc] = titulo_pt
+            tg.send_message(chat_id, msg, reply_markup=kb, disable_preview=False)
+            env_urls.add(it["link"])
+            if hc:
+                env_hashes.add(hc)
+            enviados += 1
+        v["vistos"] = list(dict.fromkeys(list(vistos) + [it["link"] for it in itens]))[-1000:]
+
+    # Alertas de queda de preço
+    for al in ch.get("alertas_preco") or []:
+        if not al.get("ativo", True):
+            continue
+        try:
+            atual = extrair_menor_preco(al["url"])
+        except Exception:
+            continue
+        if atual is not None and atual <= float(al["alvo"]) and atual != al.get("ultimo_aviso"):
+            al["ultimo_aviso"] = atual
+            tg.send_message(
+                chat_id,
+                f"🏷️ <b>ALERTA DE PREÇO BAIXOU!</b>\n"
+                f"💰 Encontrado por <b>R$ {atual:,.2f}</b> (sua meta: R$ {al['alvo']:,.2f})\n"
+                f"🔗 {esc(al['url'])}",
+            )
+            enviados += 1
+
+    ch["enviados_urls"] = list(env_urls)[-2000:]
+    ch["enviados_hashes"] = list(env_hashes)[-2000:]
+    return enviados

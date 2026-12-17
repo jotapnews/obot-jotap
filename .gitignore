@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env
+tmp_audio/
+tmp_files/
+*.mp3
+*.ogg
+*.wav
+.pytest_cache/
