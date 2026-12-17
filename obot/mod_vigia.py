@@ -337,7 +337,11 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
             v["iniciado"] = True
             continue
         novos = [it for it in itens if it["link"] not in vistos and it["link"] not in env_urls]
+        agora = now_brt()
         for it in novos[:4]:
+            dt_i = _parse_data_br(it.get("data", ""))
+            if dt_i and (agora - dt_i).total_seconds() > 48 * 3600:
+                continue
             titulo_pt, lang = traduzir_pt(it["titulo"])
             if not _bate_filtro(titulo_pt, filtro):
                 continue
