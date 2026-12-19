@@ -16,6 +16,7 @@ from obot.mod_sherlock import consultar_dossie, extrair_texto_pdf, pente_fino_te
 from obot.mod_vigia import (
     buscar_recentes_sem_repetir,
     checar_vigias_chat,
+    enviar_recentes_com_imagem,
     esc,
     hash_conteudo,
     norm,
@@ -176,7 +177,7 @@ def _ativar_vigia(tg, chat_id: str, ch: dict[str, Any], alvo_raw: str) -> None:
             reply_markup=kb_vg,
         )
         return
-    msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo_base, horas=24, filtro=filtro)
+    qtd_rec, u_ok, h_ok, msg_rec = enviar_recentes_com_imagem(tg, chat_id, ch, alvo_base, horas=24, filtro=filtro)
     ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
     ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
     ch["vigias"].append({"label": alvo_base, "url": url_real, "filtro": filtro, "iniciado": True, "vistos": u_ok})
@@ -184,7 +185,7 @@ def _ativar_vigia(tg, chat_id: str, ch: dict[str, Any], alvo_raw: str) -> None:
     tg.send_message(
         chat_id,
         f"🌍 Comecei a vigiar: <b>{esc(alvo_base)}</b>{tag_f}\n"
-        "Daqui para frente só aviso o que for <b>novo</b> (nunca repito o que já foi enviado).\n\n"
+        "Daqui para frente só aviso o que for <b>novo</b> (sempre com imagem quando disponível).\n\n"
         + msg_rec,
         reply_markup=kb_vg,
     )
@@ -472,10 +473,11 @@ def _handle_callback(
             return
         tg.answer_callback(cb_id, f"⏱ Buscando novidades ({hs_str}h)…")
         alvo_v = v.get("label") or v.get("url") or ""
-        msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo_v, horas=int(hs_str), filtro=v.get("filtro", ""))
+        qtd_rec, u_ok, h_ok, msg_rec = enviar_recentes_com_imagem(tg, chat_id, ch, alvo_v, horas=int(hs_str), filtro=v.get("filtro", ""))
         ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
         ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
-        tg.send_message(chat_id, msg_rec)
+        if qtd_rec == 0:
+            tg.send_message(chat_id, msg_rec)
         return
     if data == "vg:pause:all":
         ch["pausado"] = not bool(ch.get("pausado"))
@@ -533,10 +535,11 @@ def _handle_callback(
         alvo = (ch.get("ultimos_textos") or {}).get(h_ref, "")
         tg.answer_callback(cb_id, "Buscando novidades…")
         if alvo:
-            msg_rec, u_ok, h_ok = buscar_recentes_sem_repetir(ch, alvo, horas=int(hs_str))
+            qtd_rec, u_ok, h_ok, msg_rec = enviar_recentes_com_imagem(tg, chat_id, ch, alvo, horas=int(hs_str))
             ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
             ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
-            tg.send_message(chat_id, msg_rec)
+            if qtd_rec == 0:
+                tg.send_message(chat_id, msg_rec)
         return
     if data.startswith("act:"):
         op = data.split(":", 1)[1]

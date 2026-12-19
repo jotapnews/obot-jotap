@@ -263,6 +263,84 @@ def _parse_data_br(data_str: str) -> datetime | None:
         return None
 
 
+def enviar_card_novidade(tg, chat_id: str, ch: dict[str, Any], titulo_pt: str, link: str, site: str, data_txt: str = "", lang: str = "pt") -> str:
+    """Envia 1 card visual com preview de imagem (disable_preview=False) e botões interativos."""
+    hc = hash_conteudo(titulo_pt)
+    nota_lang = f" <i>(traduzido de {lang})</i>" if lang and lang != "pt" else ""
+    msg = (
+        f"🌍 <b>NOVIDADE · {esc(site)}</b>\n"
+        f'🆕 <a href="{esc(link)}"><b>{esc(titulo_pt)}</b></a>{nota_lang}'
+        + (f"\n🕒 {esc(data_txt)}" if data_txt else "")
+    )
+    rows_kb = [
+        [
+            {"text": "👍 Mais assim", "callback_data": f"fb:up:{hc}"},
+            {"text": "👎 Ignorar tipo", "callback_data": f"fb:dn:{hc}"},
+            {"text": "🎧 Ouvir", "callback_data": f"tts:{hc}"},
+        ]
+    ]
+    ch.setdefault("ultimos_textos", {})[hc] = titulo_pt
+    if re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)", link, re.I):
+        ch["ultimos_textos"][f"yt_{hc}"] = link
+        rows_kb.append([
+            {"text": "📝 Resumir", "callback_data": f"yt:sum:{hc}"},
+            {"text": "🎵 Áudio MP3", "callback_data": f"yt:aud:{hc}"},
+            {"text": "⏩ Vídeo 1.5x", "callback_data": f"yt:spd:{hc}"},
+        ])
+    registrar_novidade_dia(ch, titulo_pt, site)
+    tg.send_message(chat_id, msg, reply_markup={"inline_keyboard": rows_kb}, disable_preview=False)
+    return hc
+
+
+def enviar_recentes_com_imagem(tg, chat_id: str, ch: dict[str, Any], alvo: str, horas: int = 24, filtro: str = "") -> tuple[int, list[str], list[str], str]:
+    """Busca itens recentes (1h ou 24h) pulando já vistos e envia cada um como card com imagem (disable_preview=False)."""
+    alvo_base, filtro_auto = separar_filtro(alvo)
+    filtro_ef = (filtro or filtro_auto).strip()
+    url = url_do_alvo_vigia(alvo_base)
+    rot = "última 1 hora" if horas <= 1 else f"últimas {horas} horas"
+    tag_f = f" · filtro: <i>{esc(filtro_ef)}</i>" if filtro_ef else ""
+    try:
+        itens = coletar_pagina(url)
+    except Exception as exc:
+        return 0, [], [], f"⚠️ Não consegui ler <b>{esc(alvo_base)}</b> agora ({esc(str(exc)[:80])})."
+
+    env_urls = set(ch.get("enviados_urls") or [])
+    env_hashes = set(ch.get("enviados_hashes") or [])
+    agora = now_brt()
+    site = urllib.parse.urlsplit(url).netloc.replace("www.", "") or alvo_base[:40]
+    urls_ok: list[str] = []
+    hashes_ok: list[str] = []
+    enviados = 0
+
+    for it in itens:
+        if it["link"] in env_urls:
+            continue
+        dt_i = _parse_data_br(it.get("data", ""))
+        if dt_i and (agora - dt_i).total_seconds() > horas * 3600:
+            continue
+        titulo_pt, lang = traduzir_pt(it["titulo"])
+        if re.search(r"(por que isso aconteceu|why did this happen|unusual traffic|just a moment|cloudflare|access denied)", titulo_pt, re.I):
+            continue
+        if not _bate_filtro(titulo_pt, filtro_ef):
+            continue
+        hc = hash_conteudo(titulo_pt)
+        if hc and hc in env_hashes:
+            continue
+        enviar_card_novidade(tg, chat_id, ch, titulo_pt, it["link"], site, it.get("data", ""), lang)
+        urls_ok.append(it["link"])
+        if hc:
+            hashes_ok.append(hc)
+            env_hashes.add(hc)
+        env_urls.add(it["link"])
+        enviados += 1
+        if enviados >= 5:
+            break
+
+    if enviados == 0:
+        return 0, [], [], f"🌍 <b>{esc(alvo_base[:70])}</b>{tag_f} — nada novo ainda não visto nas {rot}."
+    return enviados, urls_ok, hashes_ok, f"🌍 <b>{enviados} novidade(s) ({rot}) · {esc(alvo_base[:70])}</b>{tag_f} enviadas acima com imagem."
+
+
 def buscar_recentes_sem_repetir(ch: dict[str, Any], alvo: str, horas: int = 24, filtro: str = "") -> tuple[str, list[str], list[str]]:
     """Busca itens recentes (1h ou 24h) pulando tudo o que já foi enviado neste chat. Devolve (mensagem, urls, hashes)."""
     alvo_base, filtro_auto = separar_filtro(alvo)
