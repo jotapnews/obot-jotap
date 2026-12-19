@@ -249,6 +249,80 @@ def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> 
     return f"{cab}\n<i>(100% inéditos · compatíveis com Windows · foco em uso local sem tokens)</i>\n\n{_md_para_html_simples(curadoria)}\n\n🔗 <b>Links diretos:</b>\n{links}"
 
 
+def cacar_novidade_opensource(state: dict[str, Any] | None = None, filtro: str = "", qtd: int = 3) -> str:
+    """Caçador de novidades inéditas no GitHub & Open-Source (compatível com Windows, roda toda hora ou no botão 🔎 Vasculhar)."""
+    gh_trend = _coletar_github_trending(15)
+    gh_novos = _coletar_github_novos_explodindo(25)
+    hist = state.setdefault("alpha_hist", {}) if state is not None else {}
+    ja_env = set(state.get("alpha_enviados") or []) if state is not None else set()
+
+    candidatos: list[dict[str, str]] = []
+    vistos: set[str] = set()
+    for x in gh_trend + gh_novos:
+        lk = x.get("link", "")
+        repo = x.get("repo", "")
+        if not lk or lk in vistos or not _compativel_windows(x.get("titulo", "")):
+            continue
+        vistos.add(lk)
+        stars_now = int(x.get("stars") or 0)
+        hoje = int(x.get("stars_today") or 0)
+        if repo and stars_now > 0:
+            ant = int(hist.get(repo) or 0)
+            if ant > 0 and stars_now > ant:
+                salto = stars_now - ant
+                x["score"] = f"{x['score']} · 📈 salto +{salto} ({ant}→{stars_now})"
+            hist[repo] = stars_now
+        if lk in ja_env or (repo and repo in ja_env):
+            continue
+        # Classificação objetiva de tendência
+        if hoje >= 300 or stars_now >= 5000:
+            x["tendencia"] = "🔥 EXPLODINDO"
+        elif hoje >= 100 or stars_now >= 1000:
+            x["tendencia"] = "📈 CRESCIMENTO FORTE"
+        else:
+            x["tendencia"] = "🌱 SUBINDO RÁPIDO"
+        candidatos.append(x)
+
+    if filtro:
+        nf = norm(filtro)
+        filtrados = [x for x in candidatos if nf in norm(x["titulo"])]
+        if filtrados:
+            candidatos = filtrados
+
+    if not candidatos:
+        return ""
+
+    escolhidos = candidatos[: max(1, min(qtd, 5))]
+    lista = "\n".join(
+        f"- {x['repo']} | {x['score']} | Tendência: {x['tendencia']} | Descrição: {x['titulo']} | Link: {x['link']}"
+        for x in escolhidos
+    )
+    texto_ia = ask_ai(
+        "Você é um Caçador de Novidades Open-Source e GitHub para Windows. "
+        "Para CADA projeto abaixo, explique de forma MUITO objetiva e prática em português do Brasil.\n"
+        "NUNCA use tabelas (|), NUNCA use <br>, NUNCA use ###.\n"
+        "Use EXATAMENTE este modelo limpo para cada projeto:\n\n"
+        "🔥 Nome do Projeto (dono/repo)\n"
+        "⭐ Estrelas & Tendência: [número exato + crescimento/tendência da lista]\n"
+        "📦 O que faz: [1 a 2 frases diretas explicando o que ele faz de verdade]\n"
+        "✅ Na prática funciona? [1 frase objetiva: se já está pronto para usar no Windows sem gastar tokens ou se exige setup técnico].",
+        f"Projetos inéditos encontrados:\n{lista}",
+        fallback="\n\n".join(f"🔥 {x['repo']}\n⭐ {x['score']} · {x['tendencia']}\n📦 {x['titulo']}" for x in escolhidos),
+    )
+
+    if state is not None:
+        env_list = list(state.get("alpha_enviados") or [])
+        for x in escolhidos:
+            env_list.append(x["link"])
+            if x.get("repo"):
+                env_list.append(x["repo"])
+        state["alpha_enviados"] = list(dict.fromkeys(env_list))[-600:]
+
+    links = "\n".join(f'• <a href="{esc(x["link"])}">{esc(x["repo"])}</a> <i>({esc(x["score"])})</i>' for x in escolhidos)
+    cab = "🔎 <b>CAÇADOR GITHUB & OPEN-SOURCE</b>" + (f" · <i>{esc(filtro)}</i>" if filtro else "")
+    return f"{cab}\n<i>(Inéditos · Windows · Atualizado agora)</i>\n\n{_md_para_html_simples(texto_ia)}\n\n🔗 <b>Abrir no GitHub:</b>\n{links}"
+
+
 # ==================== 2. CONSELHO DE 3 ESPECIALISTAS (LLM COUNCIL) ====================
 def conselho_3_especialistas(assunto_ou_url: str) -> str:
     """Padrão LLM Council: 3 mentes opostas debatem em 2 linhas cada + Veredito Final objetivo."""
