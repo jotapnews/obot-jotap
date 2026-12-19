@@ -173,8 +173,9 @@ def _compativel_windows(titulo: str) -> bool:
         "android only", "hyprland", "waybar", "wayland only", "gnome extension", "kde plasma",
         "nixos", "arch linux only", "linux kernel", "esp32", "firmware", "arduino", "raspberry pi only",
         "apple development", "curated list", "awesome ", "best practice", "openpilot",
+        "/.github", "-download/", "crack", "keygen", "roblox-executor", "activator",
     )
-    return not any(b in t for b in bloquear)
+    return not any(b in t or b in (titulo or "").lower() for b in bloquear)
 
 
 def _coletar_github_apps_windows(limit: int = 12) -> list[dict[str, str]]:
