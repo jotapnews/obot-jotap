@@ -249,7 +249,8 @@ def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> 
         "Você é o curador do ALPHA RADAR GRINGO. SEMPRE selecione 5 projetos da lista abaixo — NUNCA recuse nem diga 'nenhum atende aos critérios'.\n"
         "NUNCA use tabelas (|), NUNCA use <br>, NUNCA use ###.\n"
         "Para CADA um dos 5 projetos escolhidos, siga EXATAMENTE este padrão fixo e limpo em português do Brasil:\n\n"
-        "🔥 dono/repo (Fonte · ⭐ estrelas e crescimento exato da lista)\n"
+        "🔥 dono/repo · 🏷️ [ETIQUETA] (Fonte · ⭐ estrelas e crescimento exato da lista)\n"
+        "(Escolha 1 etiqueta em MAIÚSCULAS que melhor descreva o tema: EDIÇÃO, VÍDEO, MOTION, FOTOGRAFIA, ÁUDIO, IA LOCAL, PRODUTIVIDADE, SEGURANÇA, AUTOMAÇÃO, NOTÍCIAS, DESIGN, DEV ou JOGOS)\n"
         "🪟 Windows: [✅ Sim | ⚠️ Via WSL/Docker | ❌ Não] · 🖥️ Interface: [App com janela | Web no navegador | ⬛ Tela preta (terminal/CMD)] · 💰 Sem tokens: [✅ Sim | 🔑 Chave grátis | 💳 Pago]\n"
         "📦 [Vá direto na explicação em 2 frases simples e práticas — SEM escrever 'O que faz de verdade:'; se for tela preta/terminal, avise claramente].\n\n"
         "Dê preferência aos projetos mais úteis para Windows e sem gastar tokens, mas SEMPRE entregue 5 fichas no padrão acima.",
@@ -334,7 +335,8 @@ def cacar_novidade_opensource(state: dict[str, Any] | None = None, filtro: str =
         "Você é um Caçador de Novidades Open-Source e GitHub. SEMPRE entregue as fichas de todos os projetos listados — NUNCA recuse.\n"
         "NUNCA use tabelas (|), NUNCA use <br>, NUNCA use ###.\n"
         "Use EXATAMENTE este modelo fixo para CADA projeto em português do Brasil:\n\n"
-        "🔥 dono/repo (⭐ estrelas + crescimento · Tendência da lista)\n"
+        "🔥 dono/repo · 🏷️ [ETIQUETA] (⭐ estrelas + crescimento · Tendência da lista)\n"
+        "(Escolha 1 etiqueta em MAIÚSCULAS: EDIÇÃO, VÍDEO, MOTION, FOTOGRAFIA, ÁUDIO, IA LOCAL, PRODUTIVIDADE, SEGURANÇA, AUTOMAÇÃO, NOTÍCIAS, DESIGN, DEV ou JOGOS)\n"
         "🪟 Windows: [✅ Sim | ⚠️ Via WSL/Docker | ❌ Não] · 🖥️ Interface: [App com janela | Web | ⬛ Tela preta (terminal/CMD)] · 💰 Sem tokens: [✅ Sim | 🔑 Chave grátis | 💳 Pago]\n"
         "📦 [Vá direto na explicação em 2 frases diretas — SEM escrever 'O que faz de verdade:'; se for tela preta/terminal, avise claramente].",
         f"Projetos inéditos encontrados:\n{lista}",
