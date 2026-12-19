@@ -56,9 +56,12 @@ def build_dynamic_menu(state: dict[str, Any], chat_id: str) -> dict[str, Any]:
     if row3:
         rows.append(row3)
 
+    pausado = bool(ch.get("pausado"))
+    btn_pausa = {"text": "▶️ Retomar", "callback_data": "vg:pause:all"} if pausado else {"text": "⏸ Pausar", "callback_data": "vg:pause:all"}
     rows.append([
         {"text": "📻 Rádio Áudio", "callback_data": "act:radio"},
-        {"text": "⚙️ Configurar grupo", "callback_data": "cfg:menu"},
+        btn_pausa,
+        {"text": "⚙️ Config", "callback_data": "cfg:menu"},
     ])
     return {"inline_keyboard": rows}
 
@@ -113,21 +116,31 @@ def _vigias_list_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
     vs = ch.get("vigias") or []
     if not vs:
         return "📋 Você ainda não está vigiando nada neste chat. Toque em <b>🌍 Vigiar</b> para adicionar.", None
-    linhas = ["📋 <b>Vigiando neste chat (atualiza sozinho a cada ~8 min):</b>"]
+    pausado_all = bool(ch.get("pausado"))
+    status_all = "⏸ <b>PAUSADO</b>" if pausado_all else "🟢 ativo (a cada ~4 min)"
+    linhas = [f"📋 <b>Vigiando neste chat ({status_all}):</b>"]
+    btn_pause_all = {"text": "▶️ Retomar todos", "callback_data": "vg:pause:all"} if pausado_all else {"text": "⏸ Pausar todos", "callback_data": "vg:pause:all"}
     rows: list[list[dict[str, str]]] = [
-        [{"text": "🔄 Atualizar todos agora", "callback_data": "vg:now:all"}]
+        [
+            {"text": "🔄 Atualizar agora", "callback_data": "vg:now:all"},
+            btn_pause_all,
+            {"text": "🛑 Parar todos", "callback_data": "vg:del:all"},
+        ]
     ]
     for i, v in enumerate(vs[:12]):
         lbl = v.get("label") or v.get("url") or ""
         flt = (v.get("filtro") or "").strip()
         extra = f" <i>(filtro: {esc(flt)})</i>" if flt else ""
-        linhas.append(f"{i + 1}. {esc(lbl)}{extra}")
+        tag_p = " <b>[⏸ pausado]</b>" if v.get("pausado") else ""
+        linhas.append(f"{i + 1}. {esc(lbl)}{extra}{tag_p}")
+        btn_p = {"text": f"▶️ #{i + 1}", "callback_data": f"vg:tog:{i}"} if v.get("pausado") else {"text": f"⏸ #{i + 1}", "callback_data": f"vg:tog:{i}"}
         rows.append([
             {"text": f"⏱ 1h (#{i + 1})", "callback_data": f"vg:chk:1:{i}"},
             {"text": f"⏱ 24h (#{i + 1})", "callback_data": f"vg:chk:24:{i}"},
-            {"text": f"🛑 Parar {i + 1}", "callback_data": f"vg:del:{i}"},
+            btn_p,
+            {"text": f"🛑 #{i + 1}", "callback_data": f"vg:del:{i}"},
         ])
-    linhas.append("\nToque em <b>🔄 Atualizar todos</b>, <b>⏱ 1h / 24h</b> para buscar na hora ou <b>🛑 Parar</b> para remover.")
+    linhas.append("\nUse <b>⏸ Pausar</b> para silenciar temporariamente ou <b>🛑 Parar</b> para remover.")
     return "\n".join(linhas), {"inline_keyboard": rows}
 
 
@@ -317,6 +330,23 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
         _send_vigias_list(tg, chat_id, ch)
         return
 
+    if cmd in ("/pausar", "/pausar_vigias"):
+        ch["pausado"] = True
+        tg.send_message(chat_id, "⏸ <b>Alertas pausados</b> neste chat. Seus vigias continuam salvos — toque em <b>▶️ Retomar</b> quando quiser voltar.")
+        return
+
+    if cmd in ("/retomar", "/continuar", "/despausar"):
+        ch["pausado"] = False
+        tg.send_message(chat_id, "▶️ <b>Alertas retomados!</b> Volto a avisar quando sair novidade.")
+        return
+
+    if cmd in ("/parar", "/parar_todos", "/parar_vigias"):
+        qtd = len(ch.get("vigias") or [])
+        ch["vigias"] = []
+        ch["pausado"] = False
+        tg.send_message(chat_id, f"🛑 <b>Pronto!</b> Removi todos os vigias deste chat ({qtd} removido(s)).")
+        return
+
     if cmd == "/radio":
         _enviar_radio_diario(tg, chat_id, ch)
         return
@@ -446,6 +476,39 @@ def _handle_callback(
         ch["enviados_urls"] = list(dict.fromkeys((ch.get("enviados_urls") or []) + u_ok))[-2000:]
         ch["enviados_hashes"] = list(dict.fromkeys((ch.get("enviados_hashes") or []) + h_ok))[-2000:]
         tg.send_message(chat_id, msg_rec)
+        return
+    if data == "vg:pause:all":
+        ch["pausado"] = not bool(ch.get("pausado"))
+        eh_menu = bool(msg_id and hasattr(tg, "menu_ids") and tg.menu_ids.get(chat_id) == msg_id)
+        if ch["pausado"]:
+            tg.answer_callback(cb_id, "⏸ Alertas pausados!")
+            if msg_id and not eh_menu:
+                _send_vigias_list(tg, chat_id, ch, edit_msg_id=msg_id)
+            else:
+                tg.send_message(chat_id, "⏸ <b>Alertas pausados</b> neste chat. Seus vigias continuam salvos — toque em <b>▶️ Retomar</b> quando quiser voltar.")
+        else:
+            tg.answer_callback(cb_id, "▶️ Alertas retomados!")
+            if msg_id and not eh_menu:
+                _send_vigias_list(tg, chat_id, ch, edit_msg_id=msg_id)
+            else:
+                tg.send_message(chat_id, "▶️ <b>Alertas retomados!</b> Volto a avisar assim que sair novidade.")
+        return
+    if data.startswith("vg:tog:"):
+        try:
+            idx = int(data.split(":", 2)[2])
+            v = (ch.get("vigias") or [])[idx]
+            v["pausado"] = not bool(v.get("pausado"))
+            tg.answer_callback(cb_id, "⏸ Pausado!" if v["pausado"] else "▶️ Retomado!")
+        except Exception:
+            tg.answer_callback(cb_id, "Vigia não encontrado.")
+        _send_vigias_list(tg, chat_id, ch, edit_msg_id=msg_id)
+        return
+    if data == "vg:del:all":
+        qtd = len(ch.get("vigias") or [])
+        ch["vigias"] = []
+        ch["pausado"] = False
+        tg.answer_callback(cb_id, f"🛑 Removi todos ({qtd})")
+        _send_vigias_list(tg, chat_id, ch, edit_msg_id=msg_id)
         return
     if data.startswith("vg:del:"):
         try:
@@ -601,7 +664,7 @@ def _handle_callback(
 def run_periodic_checks(tg, state: dict[str, Any]) -> int:
     total = 0
     for cid, ch in (state.get("chats") or {}).items():
-        if not ch.get("autorizado") or em_silencio(ch):
+        if not ch.get("autorizado") or ch.get("pausado") or em_silencio(ch):
             continue
         if "vigia" in (ch.get("modules") or []):
             total += checar_vigias_chat(tg, cid, ch)

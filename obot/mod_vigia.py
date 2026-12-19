@@ -322,6 +322,8 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
     ignorar = [norm(w) for w in (ch.get("preferencias") or {}).get("ignorar") or [] if w]
 
     for v in ch.get("vigias") or []:
+        if v.get("pausado"):
+            continue
         url = v.get("url", "")
         if not url:
             continue
@@ -343,6 +345,8 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
             if dt_i and (agora - dt_i).total_seconds() > 48 * 3600:
                 continue
             titulo_pt, lang = traduzir_pt(it["titulo"])
+            if re.search(r"(por que isso aconteceu|why did this happen|unusual traffic|just a moment|cloudflare|access denied)", titulo_pt, re.I):
+                continue
             if not _bate_filtro(titulo_pt, filtro):
                 continue
             if any(w and w in norm(titulo_pt) for w in ignorar):
