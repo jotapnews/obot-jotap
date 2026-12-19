@@ -37,6 +37,21 @@ def instrucao_tom(ch: dict[str, Any] | None) -> str:
     return TOM_INSTRUCOES.get(tom, TOM_INSTRUCOES["direto"])
 
 
+def extrair_texto_docx(caminho: Path) -> str:
+    """Extrai texto de arquivo Word (.docx) em Python puro (zipfile + XML), sem bibliotecas externas."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+    try:
+        with zipfile.ZipFile(caminho, "r") as zf:
+            xml_bytes = zf.read("word/document.xml")
+        root = ET.fromstring(xml_bytes)
+        partes = [el.text for el in root.iter() if el.tag.endswith("}t") and el.text]
+        return re.sub(r"\s+", " ", " ".join(partes)).strip()
+    except Exception as exc:
+        logger.warning("Erro lendo DOCX: %s", exc)
+        return ""
+
+
 def _ffmpeg() -> str | None:
     return shutil.which("ffmpeg")
 

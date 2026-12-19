@@ -27,6 +27,7 @@ from obot.mod_studio import (
     comparar_links,
     cortes_youtube,
     extrair_pagina_completa,
+    extrair_texto_docx,
     gerar_podcast_2_vozes,
     gerar_post_pronto,
     gerar_reel_vertical,
@@ -253,6 +254,47 @@ def _enviar_radio_diario(tg, chat_id: str, ch: dict[str, Any]) -> None:
         tg.send_message(chat_id, f"📻 <b>Rádio obot.jotap · Resumo de hoje</b>\n\n{esc(roteiro)}")
 
 
+def _oferecer_opcoes_conteudo(tg, chat_id: str, ch: dict[str, Any], titulo: str, texto: str, link: str = "", origem: str = "arquivo") -> None:
+    """Salva o conteúdo extraído (PDF, Word, TXT, MP3 ou Link) e pergunta com botões o que fazer."""
+    h = _save_last_text(ch, texto[:6000] if texto else titulo)
+    ult = ch.setdefault("ultimos_textos", {})
+    ult[f"tit_{h}"] = titulo[:140]
+    if link:
+        ult[f"lk_{h}"] = link
+    memorizar_item(ch, origem, titulo, texto[:600], link)
+    rows = [
+        [
+            {"text": "✨ Resumir", "callback_data": f"st:sumtxt:{h}"},
+            {"text": "🕵️ Pente Fino", "callback_data": f"st:pente:{h}"},
+            {"text": "🎧 Leitura em Áudio", "callback_data": f"tts:{h}"},
+        ],
+        [
+            {"text": "🎙️ Podcast 2 Vozes", "callback_data": f"st:pod:{h}"},
+            {"text": "🎬 Reel 9:16", "callback_data": f"st:reel:{h}"},
+            {"text": "📱 Post Pronto", "callback_data": f"st:post:{h}"},
+        ],
+        [
+            {"text": "🌐 Traduzir/Explicar", "callback_data": f"st:trad:{h}"},
+            {"text": "⭐ Salvar", "callback_data": f"fav:add:{h}"},
+        ],
+    ]
+    if link and extrair_video_id(link):
+        ult[f"yt_{h}"] = link
+        rows.append([
+            {"text": "✂️ Cortes", "callback_data": f"st:cut:{h}"},
+            {"text": "🎵 Áudio MP3", "callback_data": f"yt:aud:{h}"},
+            {"text": "⏩ Vídeo 1.5x", "callback_data": f"yt:spd:{h}"},
+        ])
+    tg.send_message(
+        chat_id,
+        f"📥 <b>Recebi:</b> {esc(titulo[:120])}\n"
+        f"<i>({len(texto)} caracteres prontos para análise)</i>\n\n"
+        "O que você quer que eu faça agora? 👇\n"
+        "<i>(Você pode tocar em vários botões ou responder por cima fazendo perguntas!)</i>",
+        reply_markup={"inline_keyboard": rows},
+    )
+
+
 def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
     cb = upd.get("callback_query")
     msg = upd.get("message")
@@ -288,20 +330,29 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
 
     mods = set(ch.get("modules") or [])
 
-    # 1. PDF encaminhado -> Sherlock Pente Fino automático
+    # 1. Arquivo encaminhado (PDF, Word .docx, TXT/MD) -> extrai e pergunta o que fazer!
     doc = msg.get("document")
-    if doc and "sherlock" in mods and (doc.get("file_name") or "").lower().endswith(".pdf"):
-        tg.send_message(chat_id, "📄 Recebi o PDF! Fazendo o pente fino do Sherlock…", touch_menu=False)
-        dest = TMP_DIR / f"doc_{doc['file_unique_id']}.pdf"
-        if tg.download_file(doc["file_id"], dest):
-            try:
-                txt_pdf = extrair_texto_pdf(dest)
-                resp = pente_fino_texto(txt_pdf, doc.get("file_name", "PDF"), state)
-                h = _save_last_text(ch, resp)
-                tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h))
-            finally:
-                dest.unlink(missing_ok=True)
-        return
+    if doc:
+        fname = (doc.get("file_name") or "arquivo").strip()
+        ext = fname.lower().rsplit(".", 1)[-1] if "." in fname else ""
+        if ext in ("pdf", "docx", "txt", "md"):
+            tg.send_message(chat_id, f"📄 Recebi <b>{esc(fname)}</b>! Lendo conteúdo…", touch_menu=False)
+            dest = TMP_DIR / f"doc_{doc['file_unique_id']}.{ext}"
+            if tg.download_file(doc["file_id"], dest):
+                try:
+                    if ext == "pdf":
+                        txt_doc = extrair_texto_pdf(dest)
+                    elif ext == "docx":
+                        txt_doc = extrair_texto_docx(dest)
+                    else:
+                        txt_doc = dest.read_text(encoding="utf-8", errors="ignore")
+                    if not txt_doc.strip():
+                        tg.send_message(chat_id, f"⚠️ Não consegui extrair texto de <b>{esc(fname)}</b> (pode ser imagem escaneada).")
+                    else:
+                        _oferecer_opcoes_conteudo(tg, chat_id, ch, fname, txt_doc, origem=ext)
+                finally:
+                    dest.unlink(missing_ok=True)
+            return
 
     # 1b. Foto/Print encaminhado -> Sherlock Visão (leitura e análise de print/documento)
     photos = msg.get("photo")
@@ -336,7 +387,12 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
             try:
                 resp = transcrever_e_resumir_audio(dest)
                 memorizar_item(ch, "audio", "Áudio transcrito", resp)
-                tg.send_message(chat_id, resp)
+                # Se for MP3/áudio maior (>15s ou arquivo de áudio), oferece também Podcast/Resumo/Post/Leitura
+                if msg.get("audio") or int(voice.get("duration") or 0) >= 15:
+                    nome_a = (voice.get("file_name") or voice.get("title") or "Áudio enviado").strip()
+                    _oferecer_opcoes_conteudo(tg, chat_id, ch, nome_a, resp, origem="audio")
+                else:
+                    tg.send_message(chat_id, resp)
                 # Detecta comando falado (Voz -> Ação)
                 m_trans = re.search(r"Transcrição:\s*(.+)", resp, re.S | re.I)
                 falado = (m_trans.group(1).strip() if m_trans else "").splitlines()[0].strip()
@@ -595,18 +651,25 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
         tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h, alvo_vigiar=alvo_q))
         return
 
-    if cmd == "/youtube" or acao == "youtube" or (extrair_video_id(texto) and "youtube" in mods):
+    if cmd == "/youtube" or acao == "youtube":
         alvo_u = (resto if cmd == "/youtube" else texto).strip()
         resp = resumir_youtube(alvo_u)
         h = _save_last_text(ch, resp)
         tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h, alvo_vigiar=alvo_u))
         return
 
-    if cmd == "/sherlock" or acao == "sherlock" or (re.match(r"^https?://\S+$", texto, re.I) and "sherlock" in mods):
+    if cmd == "/sherlock" or acao == "sherlock":
         alvo_u = (resto if cmd == "/sherlock" else texto).strip()
         resp = pente_fino_url(alvo_u, state)
         h = _save_last_text(ch, resp)
         tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h, alvo_vigiar=alvo_u))
+        return
+
+    # Link solto (notícia, site ou vídeo do YouTube) -> lê o conteúdo e pergunta o que fazer!
+    if not cmd and not acao and re.match(r"^https?://\S+$", texto, re.I):
+        tg.send_message(chat_id, "🔗 Recebi o link! Lendo o conteúdo para você escolher o que fazer…", touch_menu=False)
+        tit_l, txt_l, _ = extrair_pagina_completa(texto)
+        _oferecer_opcoes_conteudo(tg, chat_id, ch, tit_l or texto[:80], txt_l or texto, link=texto, origem="link")
         return
 
     if privado and not cmd and "checar" in mods:
@@ -810,10 +873,34 @@ def _handle_callback(
     if data.startswith("st:"):
         _, acao_st, hc = data.split(":", 2)
         ult = ch.get("ultimos_textos") or {}
-        tit = ult.get(hc, "")
+        txt_salvo = ult.get(hc, "")
+        tit = ult.get(f"tit_{hc}") or txt_salvo[:80]
         lk = ult.get(f"lk_{hc}") or ult.get(f"yt_{hc}") or ""
-        if not tit and not lk:
-            tg.answer_callback(cb_id, "Item expirado, abra a novidade novamente.")
+        if not txt_salvo and not lk:
+            tg.answer_callback(cb_id, "Item expirado, envie novamente.")
+            return
+        if acao_st == "sumtxt":
+            tg.answer_callback(cb_id, "✨ Resumindo…")
+            resp = ask_ai(
+                f"Faça um resumo claro e estruturado em português do Brasil. {instrucao_tom(ch)}\n"
+                "Entregue:\n📌 Ideia central (1 frase)\n• 3 a 5 pontos principais\n💡 Conclusão prática.",
+                f"Título: {tit}\n\nConteúdo:\n{txt_salvo[:7000]}",
+                fallback=txt_salvo[:600],
+            )
+            h_r = _save_last_text(ch, resp)
+            tg.send_message(chat_id, f"✨ <b>Resumo · {esc(tit[:80])}</b>\n\n{esc(resp)}", reply_markup=_audio_btn(h_r))
+            return
+        if acao_st == "pente":
+            tg.answer_callback(cb_id, "🕵️ Fazendo pente fino…")
+            resp = pente_fino_texto(txt_salvo, tit or "Documento", state, link=lk)
+            h_p = _save_last_text(ch, resp)
+            tg.send_message(chat_id, resp, reply_markup=_audio_btn(h_p))
+            return
+        if acao_st == "trad":
+            tg.answer_callback(cb_id, "🌐 Traduzindo e explicando…")
+            resp = traduzir_explicar(txt_salvo[:4000])
+            h_t = _save_last_text(ch, resp)
+            tg.send_message(chat_id, resp, reply_markup=_audio_btn(h_t))
             return
         if acao_st == "sum":
             tg.answer_callback(cb_id, "✨ Resumindo página…")
@@ -828,16 +915,16 @@ def _handle_callback(
             return
         if acao_st == "post":
             tg.answer_callback(cb_id, "📱 Gerando post pronto…")
-            _, txt_p, _ = extrair_pagina_completa(lk) if lk else ("", tit, "")
-            resp = gerar_post_pronto(tit, txt_p or tit, lk, ch)
+            _, txt_p, _ = extrair_pagina_completa(lk) if (lk and len(txt_salvo) < 200) else ("", txt_salvo, "")
+            resp = gerar_post_pronto(tit, txt_p or txt_salvo, lk, ch)
             h_p = _save_last_text(ch, resp)
             tg.send_message(chat_id, resp, reply_markup=_audio_btn(h_p))
             return
         if acao_st == "pod":
             tg.answer_callback(cb_id, "🎙️ Produzindo Podcast 2 vozes…")
             tg.send_message(chat_id, "🎙️ Produzindo <b>Podcast 2 apresentadores</b>… aguarde ~20s.", touch_menu=False)
-            _, txt_p, _ = extrair_pagina_completa(lk) if lk else ("", tit, "")
-            mp3_p, err_p = gerar_podcast_2_vozes(txt_p or tit, tit or "Resumo")
+            _, txt_p, _ = extrair_pagina_completa(lk) if (lk and len(txt_salvo) < 200) else ("", txt_salvo, "")
+            mp3_p, err_p = gerar_podcast_2_vozes(txt_p or txt_salvo, tit or "Resumo")
             if mp3_p:
                 try:
                     tg.send_audio(chat_id, mp3_p, title=f"Podcast · {tit[:60]}", performer="Antônio & Francisca · obot.jotap",
@@ -850,8 +937,8 @@ def _handle_callback(
         if acao_st == "reel":
             tg.answer_callback(cb_id, "🎬 Renderizando Reel 9:16…")
             tg.send_message(chat_id, "🎬 Renderizando <b>Reel 9:16</b> (voz + zoom + legendas)… aguarde ~30s.", touch_menu=False)
-            _, txt_p, _ = extrair_pagina_completa(lk) if lk else ("", tit, "")
-            mp4_r, err_r = gerar_reel_vertical(tit or "Novidade", txt_p or tit, lk)
+            _, txt_p, _ = extrair_pagina_completa(lk) if (lk and len(txt_salvo) < 200) else ("", txt_salvo, "")
+            mp4_r, err_r = gerar_reel_vertical(tit or "Novidade", txt_p or txt_salvo, lk)
             if mp4_r:
                 try:
                     tg.send_video(chat_id, mp4_r, caption=f"🎬 <b>Reel 9:16</b> · {esc(tit[:80])}")
