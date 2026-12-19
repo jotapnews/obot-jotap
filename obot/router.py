@@ -11,8 +11,31 @@ from obot.ai_engine import ask_ai, ask_vision
 from obot.audio_engine import gerar_audio_tts, transcrever_e_resumir_audio
 from obot.config import ALL_MODULES, OWNER_ID, TMP_DIR, em_silencio, get_chat_cfg, now_brt
 from obot.mod_biblico import gerar_devocional
+from obot.mod_cerebro import (
+    adicionar_diff,
+    adicionar_regra,
+    checar_diffs_chat,
+    consultar_cerebro,
+    listar_favoritos,
+    memorizar_item,
+    salvar_favorito,
+)
 from obot.mod_checar import checar_assunto
 from obot.mod_sherlock import consultar_dossie, extrair_texto_pdf, pente_fino_texto, pente_fino_url
+from obot.mod_studio import (
+    TOM_INSTRUCOES,
+    comparar_links,
+    cortes_youtube,
+    extrair_pagina_completa,
+    gerar_podcast_2_vozes,
+    gerar_post_pronto,
+    gerar_reel_vertical,
+    instrucao_tom,
+    investigar_profundo,
+    radar_tema,
+    resumir_link_3_pontos,
+    traduzir_explicar,
+)
 from obot.mod_vigia import (
     buscar_recentes_sem_repetir,
     checar_vigias_chat,
@@ -27,6 +50,9 @@ from obot.mod_youtube import baixar_audio_youtube, baixar_video_acelerado, extra
 
 logger = logging.getLogger(__name__)
 
+TOM_ORDEM = ["direto", "sherlock", "criador", "familia"]
+RADIO_OPCOES = [[], [8], [8, 19], [19]]
+
 
 def build_dynamic_menu(state: dict[str, Any], chat_id: str) -> dict[str, Any]:
     """Monta menu enxuto no rodapé contendo apenas os módulos ligados naquele grupo."""
@@ -34,33 +60,36 @@ def build_dynamic_menu(state: dict[str, Any], chat_id: str) -> dict[str, Any]:
     mods = set(ch.get("modules") or [])
     rows: list[list[dict[str, str]]] = []
     row1 = []
-    if "checar" in mods:
-        row1.append({"text": "🛡️ Checar", "callback_data": "act:checar"})
     if "vigia" in mods:
         row1.append({"text": "🌍 Vigiar", "callback_data": "act:vigiar"})
         row1.append({"text": "📋 Meus vigias", "callback_data": "vg:list"})
+    if "checar" in mods or "sherlock" in mods:
+        row1.append({"text": "🕵️ Investigar", "callback_data": "act:investigar"})
     if row1:
         rows.append(row1)
 
     row2 = []
     if "sherlock" in mods:
         row2.append({"text": "🕵️ Pente Fino", "callback_data": "act:sherlock"})
-        row2.append({"text": "🗂️ Dossiê", "callback_data": "act:dossie"})
+    if "checar" in mods:
+        row2.append({"text": "📈 Radar", "callback_data": "act:radar"})
+    row2.append({"text": "🧠 Cérebro", "callback_data": "act:cerebro"})
     if row2:
         rows.append(row2)
 
     row3 = []
     if "youtube" in mods:
         row3.append({"text": "🎥 YouTube", "callback_data": "act:youtube"})
-    if "biblico" in mods:
-        row3.append({"text": "📖 Prof. Bíblico", "callback_data": "act:biblico"})
-    if row3:
-        rows.append(row3)
+    row3.append({"text": "🎙️ Podcast", "callback_data": "act:podcast"})
+    row3.append({"text": "⭐ Salvos", "callback_data": "fav:list"})
+    if "biblico" in mods and len(row3) < 3:
+        row3.append({"text": "📖 Bíblico", "callback_data": "act:biblico"})
+    rows.append(row3)
 
     pausado = bool(ch.get("pausado"))
     btn_pausa = {"text": "▶️ Retomar", "callback_data": "vg:pause:all"} if pausado else {"text": "⏸ Pausar", "callback_data": "vg:pause:all"}
     rows.append([
-        {"text": "📻 Rádio Áudio", "callback_data": "act:radio"},
+        {"text": "📻 Rádio", "callback_data": "act:radio"},
         btn_pausa,
         {"text": "⚙️ Config", "callback_data": "cfg:menu"},
     ])
@@ -71,14 +100,19 @@ def _config_menu_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     mods = set(ch.get("modules") or [])
     sil = ch.get("silencio") or {}
     sil_on = bool(sil.get("ativo", True))
+    tom = ch.get("tom") or "direto"
+    rad = ch.get("radio_horas") or []
+    rad_txt = " e ".join(f"{h:02d}h" for h in rad) if rad else "DESLIGADA"
     rows = []
     for k, label in ALL_MODULES.items():
         mark = "✅" if k in mods else "⬜"
         rows.append([{"text": f"{mark} {label}", "callback_data": f"cfg:mod:{k}"}])
+    rows.append([{"text": f"🧠 Tom do grupo: {tom.upper()}", "callback_data": "cfg:tom"}])
+    rows.append([{"text": f"📻 Rádio automática: {rad_txt}", "callback_data": "cfg:radio"}])
     rows.append([{"text": f"🌙 Silêncio 22h–07h: {'LIGADO' if sil_on else 'DESLIGADO'}", "callback_data": "cfg:sil"}])
     txt = (
         f"⚙️ <b>Configuração · {esc(ch.get('titulo', 'Grupo'))}</b>\n"
-        "Escolha quais módulos do <b>obot.jotap</b> ficam ativos neste chat:"
+        "Personalize módulos, tom das respostas, Rádio automática e silêncio:"
     )
     return txt, {"inline_keyboard": rows}
 
@@ -293,15 +327,42 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
                 dest.unlink(missing_ok=True)
         return
 
-    # 2. Áudio/Voz encaminhado -> Transcrição + 3 bullets curtos
+    # 2. Áudio/Voz encaminhado -> Transcrição + Voz→Ação inteligente + Segundo Cérebro
     voice = msg.get("voice") or msg.get("audio")
     if voice and "youtube" in mods:
-        tg.send_message(chat_id, "🎙️ Recebi o áudio! Transcrevendo e resumindo…", touch_menu=False)
+        tg.send_message(chat_id, "🎙️ Recebi o áudio! Ouvindo e processando…", touch_menu=False)
         dest = TMP_DIR / f"aud_{voice['file_unique_id']}.ogg"
         if tg.download_file(voice["file_id"], dest):
             try:
                 resp = transcrever_e_resumir_audio(dest)
+                memorizar_item(ch, "audio", "Áudio transcrito", resp)
                 tg.send_message(chat_id, resp)
+                # Detecta comando falado (Voz -> Ação)
+                m_trans = re.search(r"Transcrição:\s*(.+)", resp, re.S | re.I)
+                falado = (m_trans.group(1).strip() if m_trans else "").splitlines()[0].strip()
+                nf = norm(falado)
+                if nf.startswith(("investiga", "pesquisa a fundo")):
+                    tema_v = re.sub(r"^(?:investiga\w*|pesquisa a fundo)\s+(?:sobre\s+)?", "", falado, flags=re.I).strip()
+                    if tema_v:
+                        msg_inv, pdf_p = investigar_profundo(tema_v, ch)
+                        tg.send_message(chat_id, msg_inv)
+                        if pdf_p and hasattr(tg, "send_document"):
+                            try:
+                                tg.send_document(chat_id, pdf_p, caption=f"📄 Dossiê PDF · {tema_v}")
+                            finally:
+                                pdf_p.unlink(missing_ok=True)
+                elif nf.startswith(("radar ", "o que esta bombando")):
+                    tema_v = re.sub(r"^(?:radar|o que esta bombando(?:\s+sobre)?)\s*", "", falado, flags=re.I).strip()
+                    if tema_v:
+                        tg.send_message(chat_id, radar_tema(tema_v, ch))
+                elif nf.startswith(("vigia", "monitora")):
+                    alvo_v = re.sub(r"^(?:vigia\w*|monitora\w*)\s+", "", falado, flags=re.I).strip()
+                    if alvo_v:
+                        _ativar_vigia(tg, chat_id, ch, alvo_v)
+                elif nf.startswith(("checa", "verifica")):
+                    q_v = re.sub(r"^(?:checa\w*|verifica\w*)\s+", "", falado, flags=re.I).strip()
+                    if q_v:
+                        tg.send_message(chat_id, checar_assunto(q_v))
             finally:
                 dest.unlink(missing_ok=True)
         return
@@ -313,6 +374,21 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
     raw_cmd, _, resto = texto.partition(" ")
     cmd = raw_cmd.split("@")[0].lower() if raw_cmd.startswith("/") else ""
     acao = ch.get("aguardando", {}).pop(str(uid), None)
+
+    # Reply Inteligente: responder por cima de qualquer mensagem do bot para perguntar/explicar
+    rep = msg.get("reply_to_message")
+    if rep and not cmd and not acao and (rep.get("from") or {}).get("is_bot"):
+        ctx_rep = (rep.get("text") or rep.get("caption") or "").strip()
+        if ctx_rep:
+            resp_ctx = ask_ai(
+                f"O usuário respondeu (Reply) em cima de uma mensagem anterior sua. {instrucao_tom(ch)}\n"
+                "Responda à pergunta dele em português do Brasil usando o contexto da mensagem original.",
+                f"MENSAGEM ORIGINAL:\n{ctx_rep[:3500]}\n\nPERGUNTA DO USUÁRIO:\n{texto}",
+                fallback="Não consegui processar agora, tente reformular.",
+            )
+            h = _save_last_text(ch, resp_ctx)
+            tg.send_message(chat_id, f"💬 {esc(resp_ctx)}", reply_markup=_audio_btn(h))
+            return
 
     if cmd in ("/start", "/ativar", "/config", "/menu"):
         txt, kb = _config_menu_ui(ch)
@@ -350,6 +426,133 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
 
     if cmd == "/radio":
         _enviar_radio_diario(tg, chat_id, ch)
+        return
+
+    if cmd == "/investigar" or acao == "investigar":
+        tema_i = (resto if cmd == "/investigar" else texto).strip()
+        if not tema_i:
+            tg.send_message(chat_id, "🕵️ Use: <code>/investigar assunto ou pessoa</code>")
+            return
+        tg.send_message(chat_id, f"🕵️ Iniciando <b>Deep Research</b> sobre <i>{esc(tema_i)}</i>… cruzando múltiplas fontes.", touch_menu=False)
+        msg_inv, pdf_p = investigar_profundo(tema_i, ch)
+        h = _save_last_text(ch, msg_inv)
+        memorizar_item(ch, "deep_research", tema_i, msg_inv)
+        tg.send_message(chat_id, msg_inv, reply_markup=_result_btns(ch, h, alvo_vigiar=tema_i))
+        if pdf_p and hasattr(tg, "send_document"):
+            try:
+                tg.send_document(chat_id, pdf_p, caption=f"📄 Dossiê Deep Research · {tema_i[:60]}")
+            finally:
+                pdf_p.unlink(missing_ok=True)
+        return
+
+    if cmd == "/podcast" or acao == "podcast":
+        arg_p = (resto if cmd == "/podcast" else texto).strip()
+        if not arg_p:
+            hoje = now_brt().strftime("%Y-%m-%d")
+            novs = ch.get("novidades_hoje") if ch.get("novidades_dia") == hoje else []
+            if not novs:
+                tg.send_message(chat_id, "🎙️ Mande <code>/podcast assunto ou link</code> (ou aguarde entrar novidades hoje).")
+                return
+            conteudo_p, tit_p = "\n".join(novs[:12]), f"Novidades de {hoje}"
+        elif re.match(r"^https?://\S+$", arg_p, re.I):
+            tit_p, conteudo_p, _ = extrair_pagina_completa(arg_p)
+            tit_p = tit_p or arg_p[:60]
+        else:
+            tit_p, conteudo_p = arg_p[:80], arg_p
+        tg.send_message(chat_id, "🎙️ Produzindo <b>Podcast de 2 apresentadores</b> (Antônio & Francisca)… aguarde ~20s.", touch_menu=False)
+        mp3_p, err_p = gerar_podcast_2_vozes(conteudo_p or tit_p, tit_p)
+        if mp3_p:
+            try:
+                tg.send_audio(chat_id, mp3_p, title=f"Podcast · {tit_p[:60]}", performer="Antônio & Francisca · obot.jotap",
+                              caption=f"🎙️ <b>Podcast 2 Vozes · {esc(tit_p[:80])}</b>")
+            finally:
+                mp3_p.unlink(missing_ok=True)
+        else:
+            tg.send_message(chat_id, f"⚠️ Não consegui gerar o podcast agora ({esc(err_p)}).")
+        return
+
+    if cmd == "/reel":
+        arg_r = resto.strip()
+        if not arg_r:
+            tg.send_message(chat_id, "🎬 Use: <code>/reel https://link-da-noticia</code> ou <code>/reel texto</code>")
+            return
+        tg.send_message(chat_id, "🎬 Renderizando <b>Reel 9:16 com narração e legendas</b>… aguarde ~30s.", touch_menu=False)
+        if re.match(r"^https?://\S+$", arg_r, re.I):
+            tit_r, txt_r, _ = extrair_pagina_completa(arg_r)
+            mp4_r, err_r = gerar_reel_vertical(tit_r or arg_r[:60], txt_r or arg_r, arg_r)
+        else:
+            mp4_r, err_r = gerar_reel_vertical(arg_r[:80], arg_r)
+        if mp4_r:
+            try:
+                tg.send_video(chat_id, mp4_r, caption="🎬 <b>Reel 9:16 pronto</b> (voz + zoom + legendas · obot.jotap)")
+            finally:
+                mp4_r.unlink(missing_ok=True)
+        else:
+            tg.send_message(chat_id, f"⚠️ Não consegui renderizar o Reel agora ({esc(err_r)}).")
+        return
+
+    if cmd == "/radar" or acao == "radar":
+        tema_r = (resto if cmd == "/radar" else texto).strip()
+        if not tema_r:
+            tg.send_message(chat_id, "📈 Use: <code>/radar Premiere</code> ou <code>/radar Corinthians</code>")
+            return
+        resp = radar_tema(tema_r, ch)
+        h = _save_last_text(ch, resp)
+        tg.send_message(chat_id, resp, reply_markup=_result_btns(ch, h, alvo_vigiar=tema_r))
+        return
+
+    if cmd in ("/salvos", "/favoritos"):
+        tg.send_message(chat_id, listar_favoritos(ch, resto.strip()))
+        return
+
+    if cmd in ("/cerebro", "/lembrar", "/memoria") or acao == "cerebro":
+        perg = (resto if cmd in ("/cerebro", "/lembrar", "/memoria") else texto).strip()
+        tg.send_message(chat_id, consultar_cerebro(ch, perg) if perg else "🧠 Pergunte algo: <code>/cerebro qual vídeo falava sobre...</code>")
+        return
+
+    if cmd == "/comparar":
+        urls_c = re.findall(r"https?://\S+", resto)
+        if len(urls_c) < 2:
+            tg.send_message(chat_id, "⚖️ Mande 2 links: <code>/comparar https://link1 https://link2</code>")
+            return
+        tg.send_message(chat_id, comparar_links(urls_c[0], urls_c[1], ch))
+        return
+
+    if cmd == "/diff":
+        u_d = resto.strip()
+        if not re.match(r"^https?://\S+$", u_d, re.I):
+            tg.send_message(chat_id, "🧬 Use: <code>/diff https://site-para-vigiar-mudancas</code>")
+            return
+        tg.send_message(chat_id, adicionar_diff(ch, u_d))
+        return
+
+    if cmd == "/regra":
+        tg.send_message(chat_id, adicionar_regra(ch, resto.strip()) if resto.strip() else "⚡ Use: <code>/regra se sair Premiere grátis gera resumo e post</code>")
+        return
+
+    if cmd == "/regras":
+        rgs = ch.get("regras") or []
+        if not rgs:
+            tg.send_message(chat_id, "⚡ Nenhuma regra autônoma criada. Exemplo: <code>/regra se sair Premiere grátis gera post e áudio</code>")
+        else:
+            tg.send_message(chat_id, "⚡ <b>Regras Autônomas:</b>\n" + "\n".join(f"{i}. {esc(r['texto'])}" for i, r in enumerate(rgs, 1)))
+        return
+
+    if cmd == "/tom":
+        t_novo = resto.strip().lower()
+        if t_novo in TOM_INSTRUCOES:
+            ch["tom"] = t_novo
+            tg.send_message(chat_id, f"🧠 Tom deste chat atualizado para: <b>{t_novo.upper()}</b>")
+        else:
+            tg.send_message(chat_id, "🧠 Escolha: <code>/tom direto</code> · <code>/tom sherlock</code> · <code>/tom criador</code> · <code>/tom familia</code>")
+        return
+
+    if cmd == "/traduzir":
+        tg.send_message(chat_id, traduzir_explicar(resto.strip()) if resto.strip() else "🌐 Use: <code>/traduzir texto em outro idioma ou termo técnico</code>")
+        return
+
+    if cmd == "/cortes":
+        tg.send_message(chat_id, cortes_youtube(resto.strip()))
         return
 
     if cmd == "/vigiar" or acao == "vigiar":
@@ -432,6 +635,28 @@ def _handle_callback(
         sil = ch.setdefault("silencio", {"ativo": True, "inicio": 22, "fim": 7})
         sil["ativo"] = not bool(sil.get("ativo", True))
         tg.answer_callback(cb_id, "🌙 Silêncio atualizado!")
+        txt, kb = _config_menu_ui(ch)
+        if msg_id and hasattr(tg, "edit_message"):
+            tg.edit_message(chat_id, msg_id, txt, reply_markup=kb)
+        else:
+            tg.send_message(chat_id, txt, reply_markup=kb)
+        return
+    if data == "cfg:tom":
+        atual = ch.get("tom") or "direto"
+        prox = TOM_ORDEM[(TOM_ORDEM.index(atual) + 1) % len(TOM_ORDEM)] if atual in TOM_ORDEM else "direto"
+        ch["tom"] = prox
+        tg.answer_callback(cb_id, f"🧠 Tom: {prox.upper()}")
+        txt, kb = _config_menu_ui(ch)
+        if msg_id and hasattr(tg, "edit_message"):
+            tg.edit_message(chat_id, msg_id, txt, reply_markup=kb)
+        else:
+            tg.send_message(chat_id, txt, reply_markup=kb)
+        return
+    if data == "cfg:radio":
+        atual_r = list(ch.get("radio_horas") or [])
+        idx_r = RADIO_OPCOES.index(atual_r) if atual_r in RADIO_OPCOES else 0
+        ch["radio_horas"] = list(RADIO_OPCOES[(idx_r + 1) % len(RADIO_OPCOES)])
+        tg.answer_callback(cb_id, "📻 Horário da Rádio atualizado!")
         txt, kb = _config_menu_ui(ch)
         if msg_id and hasattr(tg, "edit_message"):
             tg.edit_message(chat_id, msg_id, txt, reply_markup=kb)
@@ -560,9 +785,87 @@ def _handle_callback(
             "sherlock": "🕵️ Mande um link, encaminhe um PDF ou envie um print/foto para o pente fino.",
             "dossie": "🗂️ Qual nome ou empresa você quer consultar no Dossiê?",
             "youtube": "🎥 Cole o link do vídeo do YouTube para eu resumir com minutagem.",
+            "investigar": "🕵️ Qual assunto/pessoa/tema você quer que o Agente Deep Research investigue a fundo (com PDF)?",
+            "radar": "📈 Qual assunto você quer no Radar das últimas 24h? (ex.: Premiere, Corinthians, IA)",
+            "cerebro": "🧠 O que você quer procurar no seu Segundo Cérebro? (vídeos, PDFs, links, prints salvos)",
+            "podcast": "🎙️ Mande um link, assunto ou texto para gerar o Podcast com 2 apresentadores (ou mande /podcast vazio para resumir o dia).",
         }
         tg.send_message(chat_id, perguntas.get(op, "Mande sua mensagem:"), reply_markup={"force_reply": True})
         return
+    if data == "fav:list":
+        tg.answer_callback(cb_id)
+        tg.send_message(chat_id, listar_favoritos(ch))
+        return
+    if data.startswith("fav:add:"):
+        hc = data.split(":", 2)[2]
+        ult = ch.get("ultimos_textos") or {}
+        tit = ult.get(hc, "")
+        lk = ult.get(f"lk_{hc}") or ult.get(f"yt_{hc}") or ""
+        if not tit and not lk:
+            tg.answer_callback(cb_id, "Item expirado.")
+            return
+        novo = salvar_favorito(ch, tit or lk, lk)
+        tg.answer_callback(cb_id, "⭐ Salvo no cofre (/salvos)!" if novo else "⭐ Já estava salvo!")
+        return
+    if data.startswith("st:"):
+        _, acao_st, hc = data.split(":", 2)
+        ult = ch.get("ultimos_textos") or {}
+        tit = ult.get(hc, "")
+        lk = ult.get(f"lk_{hc}") or ult.get(f"yt_{hc}") or ""
+        if not tit and not lk:
+            tg.answer_callback(cb_id, "Item expirado, abra a novidade novamente.")
+            return
+        if acao_st == "sum":
+            tg.answer_callback(cb_id, "✨ Resumindo página…")
+            msg_r, img_r = resumir_link_3_pontos(lk, ch) if lk else (f"✨ {esc(tit)}", "")
+            h_r = _save_last_text(ch, msg_r)
+            if img_r and hasattr(tg, "send_photo_url") and len(msg_r) <= 950:
+                res_p = tg.send_photo_url(chat_id, img_r, caption=msg_r, reply_markup=_audio_btn(h_r))
+                if not res_p.get("ok"):
+                    tg.send_message(chat_id, msg_r, reply_markup=_audio_btn(h_r), disable_preview=False)
+            else:
+                tg.send_message(chat_id, msg_r, reply_markup=_audio_btn(h_r), disable_preview=False)
+            return
+        if acao_st == "post":
+            tg.answer_callback(cb_id, "📱 Gerando post pronto…")
+            _, txt_p, _ = extrair_pagina_completa(lk) if lk else ("", tit, "")
+            resp = gerar_post_pronto(tit, txt_p or tit, lk, ch)
+            h_p = _save_last_text(ch, resp)
+            tg.send_message(chat_id, resp, reply_markup=_audio_btn(h_p))
+            return
+        if acao_st == "pod":
+            tg.answer_callback(cb_id, "🎙️ Produzindo Podcast 2 vozes…")
+            tg.send_message(chat_id, "🎙️ Produzindo <b>Podcast 2 apresentadores</b>… aguarde ~20s.", touch_menu=False)
+            _, txt_p, _ = extrair_pagina_completa(lk) if lk else ("", tit, "")
+            mp3_p, err_p = gerar_podcast_2_vozes(txt_p or tit, tit or "Resumo")
+            if mp3_p:
+                try:
+                    tg.send_audio(chat_id, mp3_p, title=f"Podcast · {tit[:60]}", performer="Antônio & Francisca · obot.jotap",
+                                  caption=f"🎙️ <b>Podcast 2 Vozes</b> · {esc(tit[:80])}")
+                finally:
+                    mp3_p.unlink(missing_ok=True)
+            else:
+                tg.send_message(chat_id, f"⚠️ Falha no podcast ({esc(err_p)}).")
+            return
+        if acao_st == "reel":
+            tg.answer_callback(cb_id, "🎬 Renderizando Reel 9:16…")
+            tg.send_message(chat_id, "🎬 Renderizando <b>Reel 9:16</b> (voz + zoom + legendas)… aguarde ~30s.", touch_menu=False)
+            _, txt_p, _ = extrair_pagina_completa(lk) if lk else ("", tit, "")
+            mp4_r, err_r = gerar_reel_vertical(tit or "Novidade", txt_p or tit, lk)
+            if mp4_r:
+                try:
+                    tg.send_video(chat_id, mp4_r, caption=f"🎬 <b>Reel 9:16</b> · {esc(tit[:80])}")
+                finally:
+                    mp4_r.unlink(missing_ok=True)
+            else:
+                tg.send_message(chat_id, f"⚠️ Falha ao gerar o Reel ({esc(err_r)}).")
+            return
+        if acao_st == "cut":
+            tg.answer_callback(cb_id, "✂️ Caçando melhores cortes…")
+            resp = cortes_youtube(lk)
+            h_c = _save_last_text(ch, resp)
+            tg.send_message(chat_id, resp, reply_markup=_audio_btn(h_c))
+            return
     if data.startswith("yt:"):
         _, acao_yt, hc = data.split(":", 2)
         url_yt = (ch.get("ultimos_textos") or {}).get(f"yt_{hc}") or ""
@@ -666,9 +969,20 @@ def _handle_callback(
 
 def run_periodic_checks(tg, state: dict[str, Any]) -> int:
     total = 0
+    agora = now_brt()
+    chave_hora = agora.strftime("%Y-%m-%d-%H")
     for cid, ch in (state.get("chats") or {}).items():
         if not ch.get("autorizado") or ch.get("pausado") or em_silencio(ch):
             continue
         if "vigia" in (ch.get("modules") or []):
             total += checar_vigias_chat(tg, cid, ch)
+        if ch.get("diffs"):
+            total += checar_diffs_chat(tg, cid, ch)
+        # Rádio Áudio automática no horário escolhido em ⚙️ Config
+        horas_rad = ch.get("radio_horas") or []
+        if agora.hour in horas_rad and ch.get("ultima_radio_auto") != chave_hora:
+            if ch.get("novidades_dia") == agora.strftime("%Y-%m-%d") and ch.get("novidades_hoje"):
+                ch["ultima_radio_auto"] = chave_hora
+                _enviar_radio_diario(tg, cid, ch)
+                total += 1
     return total

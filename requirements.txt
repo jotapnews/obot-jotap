@@ -4,3 +4,4 @@ pypdf>=4.0.0
 edge-tts>=6.1.12
 youtube-transcript-api>=0.6.2
 yt-dlp>=2024.12.0
+fpdf2>=2.7.9

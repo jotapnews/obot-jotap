@@ -160,6 +160,37 @@ class TelegramBot:
         with open(video_path, "rb") as fh:
             return self._call("sendVideo", data, files={"video": (video_path.name, fh, "video/mp4")}, timeout=240)
 
+    def send_document(self, chat_id: str | int, doc_path: Path, caption: str = "", thread_id: int | None = None) -> dict[str, Any]:
+        cid = str(chat_id)
+        self._touched.add(cid)
+        data: dict[str, Any] = {"chat_id": cid}
+        if caption:
+            data["caption"] = caption[:1000]
+            data["parse_mode"] = "HTML"
+        if thread_id:
+            data["message_thread_id"] = thread_id
+        with open(doc_path, "rb") as fh:
+            return self._call("sendDocument", data, files={"document": (doc_path.name, fh)}, timeout=120)
+
+    def send_photo_url(
+        self,
+        chat_id: str | int,
+        photo_url: str,
+        caption: str = "",
+        reply_markup: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        cid = str(chat_id)
+        self._touched.add(cid)
+        payload: dict[str, Any] = {
+            "chat_id": cid,
+            "photo": photo_url,
+            "caption": caption[:1000],
+            "parse_mode": "HTML",
+        }
+        if reply_markup:
+            payload["reply_markup"] = reply_markup
+        return self._call("sendPhoto", payload, timeout=45)
+
     def answer_callback(self, cb_id: str, text: str = "") -> dict[str, Any]:
         return self._call("answerCallbackQuery", {"callback_query_id": cb_id, "text": (text or "")[:190]})
 

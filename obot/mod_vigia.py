@@ -264,7 +264,7 @@ def _parse_data_br(data_str: str) -> datetime | None:
 
 
 def enviar_card_novidade(tg, chat_id: str, ch: dict[str, Any], titulo_pt: str, link: str, site: str, data_txt: str = "", lang: str = "pt") -> str:
-    """Envia 1 card visual com preview de imagem (disable_preview=False) e botões interativos."""
+    """Envia 1 card visual com preview de imagem (disable_preview=False) e botões completos de Estúdio IA."""
     hc = hash_conteudo(titulo_pt)
     nota_lang = f" <i>(traduzido de {lang})</i>" if lang and lang != "pt" else ""
     msg = (
@@ -272,23 +272,38 @@ def enviar_card_novidade(tg, chat_id: str, ch: dict[str, Any], titulo_pt: str, l
         f'🆕 <a href="{esc(link)}"><b>{esc(titulo_pt)}</b></a>{nota_lang}'
         + (f"\n🕒 {esc(data_txt)}" if data_txt else "")
     )
+    ult = ch.setdefault("ultimos_textos", {})
+    ult[hc] = titulo_pt
+    ult[f"lk_{hc}"] = link
     rows_kb = [
         [
-            {"text": "👍 Mais assim", "callback_data": f"fb:up:{hc}"},
-            {"text": "👎 Ignorar tipo", "callback_data": f"fb:dn:{hc}"},
+            {"text": "✨ Resumir", "callback_data": f"st:sum:{hc}"},
+            {"text": "📱 Post", "callback_data": f"st:post:{hc}"},
+            {"text": "🎙️ Podcast", "callback_data": f"st:pod:{hc}"},
+            {"text": "🎬 Reel", "callback_data": f"st:reel:{hc}"},
+        ],
+        [
+            {"text": "⭐ Salvar", "callback_data": f"fav:add:{hc}"},
+            {"text": "👍", "callback_data": f"fb:up:{hc}"},
+            {"text": "👎", "callback_data": f"fb:dn:{hc}"},
             {"text": "🎧 Ouvir", "callback_data": f"tts:{hc}"},
-        ]
+        ],
     ]
-    ch.setdefault("ultimos_textos", {})[hc] = titulo_pt
     if re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)", link, re.I):
-        ch["ultimos_textos"][f"yt_{hc}"] = link
+        ult[f"yt_{hc}"] = link
         rows_kb.append([
-            {"text": "📝 Resumir", "callback_data": f"yt:sum:{hc}"},
+            {"text": "✂️ Cortes", "callback_data": f"st:cut:{hc}"},
             {"text": "🎵 Áudio MP3", "callback_data": f"yt:aud:{hc}"},
             {"text": "⏩ Vídeo 1.5x", "callback_data": f"yt:spd:{hc}"},
         ])
     registrar_novidade_dia(ch, titulo_pt, site)
     tg.send_message(chat_id, msg, reply_markup={"inline_keyboard": rows_kb}, disable_preview=False)
+    try:
+        from obot.mod_cerebro import avaliar_regras_item, memorizar_item
+        memorizar_item(ch, "novidade", titulo_pt, f"{site} · {titulo_pt}", link)
+        avaliar_regras_item(tg, chat_id, ch, titulo_pt, link)
+    except Exception:
+        pass
     return hc
 
 
@@ -433,30 +448,7 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
             if hc and hc in env_hashes:
                 continue
             site = urllib.parse.urlsplit(url).netloc.replace("www.", "")
-            nota_lang = f" <i>(traduzido de {lang})</i>" if lang and lang != "pt" else ""
-            msg = (
-                f"🌍 <b>NOVIDADE · {esc(site)}</b>\n"
-                f'🆕 <a href="{esc(it["link"])}"><b>{esc(titulo_pt)}</b></a>{nota_lang}'
-                + (f"\n🕒 {esc(it['data'])}" if it.get("data") else "")
-            )
-            rows_kb = [
-                [
-                    {"text": "👍 Mais assim", "callback_data": f"fb:up:{hc}"},
-                    {"text": "👎 Ignorar tipo", "callback_data": f"fb:dn:{hc}"},
-                    {"text": "🎧 Ouvir", "callback_data": f"tts:{hc}"},
-                ]
-            ]
-            ch.setdefault("ultimos_textos", {})[hc] = titulo_pt
-            if re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)", it["link"], re.I):
-                ch["ultimos_textos"][f"yt_{hc}"] = it["link"]
-                rows_kb.append([
-                    {"text": "📝 Resumir", "callback_data": f"yt:sum:{hc}"},
-                    {"text": "🎵 Áudio MP3", "callback_data": f"yt:aud:{hc}"},
-                    {"text": "⏩ Vídeo 1.5x", "callback_data": f"yt:spd:{hc}"},
-                ])
-            kb = {"inline_keyboard": rows_kb}
-            registrar_novidade_dia(ch, titulo_pt, site)
-            tg.send_message(chat_id, msg, reply_markup=kb, disable_preview=False)
+            enviar_card_novidade(tg, chat_id, ch, titulo_pt, it["link"], site, it.get("data", ""), lang)
             env_urls.add(it["link"])
             if hc:
                 env_hashes.add(hc)
@@ -471,15 +463,22 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
             atual = extrair_menor_preco(al["url"])
         except Exception:
             continue
-        if atual is not None and atual <= float(al["alvo"]) and atual != al.get("ultimo_aviso"):
-            al["ultimo_aviso"] = atual
-            tg.send_message(
-                chat_id,
-                f"🏷️ <b>ALERTA DE PREÇO BAIXOU!</b>\n"
-                f"💰 Encontrado por <b>R$ {atual:,.2f}</b> (sua meta: R$ {al['alvo']:,.2f})\n"
-                f"🔗 {esc(al['url'])}",
-            )
-            enviados += 1
+        if atual is not None:
+            if not al.get("preco_inicial"):
+                al["preco_inicial"] = atual
+            if atual <= float(al["alvo"]) and atual != al.get("ultimo_aviso"):
+                al["ultimo_aviso"] = atual
+                ini_p = float(al.get("preco_inicial") or atual)
+                pct = ((ini_p - atual) / ini_p * 100.0) if ini_p > atual else 0.0
+                pct_txt = f" (<b>-{pct:.0f}%</b> em relação a R$ {ini_p:,.2f})" if pct >= 1 else ""
+                tg.send_message(
+                    chat_id,
+                    f"🏷️ <b>ALERTA DE PREÇO BAIXOU!</b>\n"
+                    f"💰 Agora por <b>R$ {atual:,.2f}</b>{pct_txt}\n"
+                    f"🎯 Sua meta: R$ {al['alvo']:,.2f}\n"
+                    f"🔗 {esc(al['url'])}",
+                )
+                enviados += 1
 
     ch["enviados_urls"] = list(env_urls)[-2000:]
     ch["enviados_hashes"] = list(env_hashes)[-2000:]

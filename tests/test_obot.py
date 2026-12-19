@@ -151,6 +151,18 @@ class TestObotJotap(unittest.TestCase):
         )
         self.assertIn("Rádio obot.jotap", tg.msgs[-1][1])
 
+    def test_cerebro_favoritos_regras_e_tom(self) -> None:
+        from obot.mod_cerebro import adicionar_regra, consultar_cerebro, listar_favoritos, memorizar_item, salvar_favorito
+        ch = get_chat_cfg({"chats": {}}, "77")
+        self.assertTrue(salvar_favorito(ch, "Pack Premiere Grátis", "https://intro-hd.net/pack"))
+        self.assertIn("Pack Premiere", listar_favoritos(ch, "premiere"))
+        memorizar_item(ch, "pdf", "Contrato Zumba", "Valor 16322 por ano", "https://prefeitura.sp.gov.br/do.pdf")
+        res_c = consultar_cerebro(ch, "zumba")
+        self.assertIn("Segundo Cérebro", res_c)
+        res_r = adicionar_regra(ch, "se sair Premiere gratis gera resumo e post")
+        self.assertIn("Regra autônoma criada", res_r)
+        self.assertEqual(len(ch["regras"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
