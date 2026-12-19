@@ -1,5 +1,5 @@
 {
-  "last_update_id": 831740492,
+  "last_update_id": 831740493,
   "chats": {
     "551453458": {
       "autorizado": true,
@@ -399,7 +399,6 @@
       },
       "aguardando": {},
       "ultimos_textos": {
-        "yt_aad2752474b4": "https://www.youtube.com/watch?v=aMgb1kCfXbU",
         "8a70fbe5": "🎥 <b>Esse PLUGIN te obriga a COBRAR CERTO pela sua EDIÇÃO DE VÍDEO (brainstorm.academy)</b>\nEsse vídeo não liberou legenda/transcrição pública automática.\n🔗 <a href=\"https://youtu.be/aMgb1kCfXbU\">Abrir vídeo</a>",
         "184e3062": "🎥 <b>YouTube</b>\nEsse vídeo não liberou legenda/transcrição pública automática.\n🔗 <a href=\"https://youtu.be/d4b7f69b26c\">Abrir vídeo</a>",
         "0e0300ab": "https://www.google.com/search?q=junqueiropolis&client=ms-android-google&hs=G1rB&sca_esv=d4b7f69b26c72e04&tbm=nws&prmd=minv&sxsrf=AKL5yDgp538xa3uovRw0EehEZx1LrecZFQ:1797574166430&ei=Fs4ka6_lGZ-u1sQP5YSm4Q0&start=10&sa=N&biw=384&bih=750&dpr=1.88",
@@ -428,7 +427,8 @@
         "6dd7ff87574c": "Tibau terá três opções de fornecimento de energia após investimento de R$ 4,1 milhões da Neoenergia Cosern - Neoenergia",
         "e3924f4ff802": "Neoenergia anuncia desmonte de eletrovia de 1.200 km no Nordeste - n1mais.com.br",
         "96475b796204": "Prefeito João Veiga se reúne com direção da Neoenergia Coelba e discute investimentos para melhorar - iGuanambi",
-        "f3c22c29": "🔥 <b>ALPHA RADAR GRINGO</b>\n<i>(Antes de virar notícia no Brasil)</i>\n\n🔥 **Muse Glimmer 1.5 (Hacker News)** — Modelo de geração de imagens multimodais da Meta, com qualidade quase fotográfica e custo baixo, que está virando referência para criadores que precisam de arte rápida e livre de royalties.\n\n🔥 **cinetic (GitHub Trending)** — Biblioteca que transforma código em vídeos cinemáticos e motion‑design em tempo real, permitindo que desenvolvedores criem animações de alta produção sem softwares caros.\n\n🔥 **OpenAI Plugins (GitHub Trending)** — Repositório oficial dos plugins que estendem o ChatGPT com funcionalidades externas (busca, compras, cálculo, etc.), acelerando a adoção de assistentes IA plug‑and‑play.\n\n🔥 **Inflow AI (Product Hunt)** — Assistente de produtividade baseado em Gemini que organiza notas, agenda e tarefas usando linguagem natural, ganhando tração por ser gratuito e integrável a ferramentas já usadas.\n\n🔥 **Anna’s Archive Torrent Swarm Triage (Hacker News)** — Sistema descentralizado que usa torrents para arquivar e validar conteúdos de bibliotecas digitais, oferecendo uma alternativa resiliente e open‑source ao controle centralizado de dados.\n\n🔗 <b>Links diretos:</b>\n• <a href=\"https://www.anthropic.com/news/expanding-safeguards-ai-research\">Expanding our safeguards on AI research</a> <i>(Hacker News)</i>\n• <a href=\"https://project-elyx.github.io/ATor/\">Anna&#x27;s Archive Torrent Swarm Triage</a> <i>(Hacker News)</i>\n• <a href=\"https://weirdware.io/aurora/cyberpunk-performance.html\">Cyberpunk 2077 playable at 70fps on Linux on M5 Max MacBook</a> <i>(Hacker News)</i>\n• <a href=\"https://dev.meta.ai/models/muse-glimmer\">Muse Glimmer 1.5</a> <i>(Hacker News)</i>\n• <a href=\"https://news.ycombinator.com/item?id=50960937\">Ask HN: How can one help improve open models?</a> <i>(Hacker News)</i>\n• <a href=\"https://github.com/mattpocock/skills\">mattpocock/skills: Sponsor Star mattpocock / skills Skills for Real Enginee</a> <i>(GitHub Trending)</i>"
+        "f3c22c29": "🔥 <b>ALPHA RADAR GRINGO</b>\n<i>(Antes de virar notícia no Brasil)</i>\n\n🔥 **Muse Glimmer 1.5 (Hacker News)** — Modelo de geração de imagens multimodais da Meta, com qualidade quase fotográfica e custo baixo, que está virando referência para criadores que precisam de arte rápida e livre de royalties.\n\n🔥 **cinetic (GitHub Trending)** — Biblioteca que transforma código em vídeos cinemáticos e motion‑design em tempo real, permitindo que desenvolvedores criem animações de alta produção sem softwares caros.\n\n🔥 **OpenAI Plugins (GitHub Trending)** — Repositório oficial dos plugins que estendem o ChatGPT com funcionalidades externas (busca, compras, cálculo, etc.), acelerando a adoção de assistentes IA plug‑and‑play.\n\n🔥 **Inflow AI (Product Hunt)** — Assistente de produtividade baseado em Gemini que organiza notas, agenda e tarefas usando linguagem natural, ganhando tração por ser gratuito e integrável a ferramentas já usadas.\n\n🔥 **Anna’s Archive Torrent Swarm Triage (Hacker News)** — Sistema descentralizado que usa torrents para arquivar e validar conteúdos de bibliotecas digitais, oferecendo uma alternativa resiliente e open‑source ao controle centralizado de dados.\n\n🔗 <b>Links diretos:</b>\n• <a href=\"https://www.anthropic.com/news/expanding-safeguards-ai-research\">Expanding our safeguards on AI research</a> <i>(Hacker News)</i>\n• <a href=\"https://project-elyx.github.io/ATor/\">Anna&#x27;s Archive Torrent Swarm Triage</a> <i>(Hacker News)</i>\n• <a href=\"https://weirdware.io/aurora/cyberpunk-performance.html\">Cyberpunk 2077 playable at 70fps on Linux on M5 Max MacBook</a> <i>(Hacker News)</i>\n• <a href=\"https://dev.meta.ai/models/muse-glimmer\">Muse Glimmer 1.5</a> <i>(Hacker News)</i>\n• <a href=\"https://news.ycombinator.com/item?id=50960937\">Ask HN: How can one help improve open models?</a> <i>(Hacker News)</i>\n• <a href=\"https://github.com/mattpocock/skills\">mattpocock/skills: Sponsor Star mattpocock / skills Skills for Real Enginee</a> <i>(GitHub Trending)</i>",
+        "e75c42c9": "🔥 <b>ALPHA RADAR GRINGO · GitHub & Tech</b>\n<i>(Projetos reais explodindo lá fora · foco em PC local sem gastar tokens)</i>\n\n**🔥 1. freefall**  \n*Fonte: GitHub · 31 245 estrelas (criado 2026‑12‑15)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- É um agente de voz + tela para macOS que permite conversar com qualquer modelo de IA (por exemplo, via Ollama) sem precisar de chaves de API.  \n- Instala‑se com um único script, roda totalmente offline e pode controlar o sistema, abrir apps e buscar arquivos apenas falando.\n\n---\n\n**🔥 2. vodka**  \n*Fonte: GitHub · 14 178 estrelas (criado 2026‑12‑06)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- Camada de compatibilidade D3D12 que permite rodar títulos de Xbox Series X|S como aplicativos nativos no Windows.  \n- Funciona como um launcher desktop, sem necessidade de contas ou serviços online.\n\n---\n\n**🔥 3. all‑uncensored‑ai**  \n*Fonte: GitHub · 7 987 estrelas (criado 2026‑12‑17)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- Instala e configura automaticamente o melhor modelo de linguagem aberto (via Ollama) para que você tenha uma IA “sem censura” rodando 100 % offline.  \n- Um único comando prepara tudo: baixa o modelo, otimiza para sua GPU/CPU e cria um CLI pronto para uso.\n\n---\n\n**🔥 4. opensky**  \n*Fonte: GitHub · 5 784 estrelas (criado 2026‑12‑14)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- Assistente de voz/texto que controla o desktop (abrir apps, buscar arquivos, executar scripts) usando ChatGPT, Gemini Live ou modelos locais via Ollama.  \n- Pode operar totalmente offline quando configurado com um modelo local, eliminando a necessidade de chaves pagas.\n\n---\n\n**🔥 5. cinetic**  \n*Fonte: GitHub · 4 227 estrelas (+677 hoje)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- Biblioteca que gera “cinematic launch films” e motion‑design a partir de código, permitindo que desenvolvedores criem animações de alta qualidade programaticamente.  \n- Roda como um aplicativo desktop (Node/Electron) e não depende de serviços pagos; tudo é processado localmente.\n\n🔗 <b>Links diretos:</b>\n• <a href=\"https://github.com/mattpocock/skills\">mattpocock/skills: Sponsor Star mattpocock / skills Skills for Real Enginee</a> <i>(⭐ 352,221 (+1,243 hoje))</i>\n• <a href=\"https://github.com/Leonxlnx/cinetic\">Leonxlnx/cinetic: Sponsor Star Leonxlnx / cinetic Cinematic launch films an</a> <i>(⭐ 4,227 (+677 hoje))</i>\n• <a href=\"https://github.com/openai/pl"
       },
       "novidades_dia": "2026-12-18",
       "novidades_hoje": [
@@ -490,6 +490,22 @@
     ]
   },
   "menu_ids": {
-    "551453458": 404
+    "551453458": 407
+  },
+  "alpha_hist": {
+    "mattpocock/skills": 352221,
+    "Leonxlnx/cinetic": 4227,
+    "openai/plugins": 12077,
+    "php/php-src": 42003,
+    "google-gemini/gemini-skills": 6650,
+    "commaai/openpilot": 65891,
+    "shanraisshan/claude-code-best-practice": 73714,
+    "walidboulanouar/freefall": 31245,
+    "tiann/iDroid": 16411,
+    "skuza-oss/vodka": 14178,
+    "anthropics/rattle": 11461,
+    "HKUDS/Game-Anything": 8409,
+    "51bodila/all-uncensored-ai": 7987,
+    "saadkamal/opensky": 5784
   }
 }
