@@ -251,7 +251,7 @@ def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> 
         "Para CADA um dos 5 projetos escolhidos, siga EXATAMENTE este padrão fixo e limpo em português do Brasil:\n\n"
         "🔥 dono/repo (Fonte · ⭐ estrelas e crescimento exato da lista)\n"
         "🪟 Windows: [✅ Sim | ⚠️ Via WSL/Docker | ❌ Não] · 🖥️ Interface: [App com janela | Web no navegador | ⬛ Tela preta (terminal/CMD)] · 💰 Sem tokens: [✅ Sim | 🔑 Chave grátis | 💳 Pago]\n"
-        "📦 O que faz de verdade: [2 frases simples e concretas explicando pra que serve na prática; se for tela preta/terminal, avise claramente que usa comandos no terminal].\n\n"
+        "📦 [Vá direto na explicação em 2 frases simples e práticas — SEM escrever 'O que faz de verdade:'; se for tela preta/terminal, avise claramente].\n\n"
         "Dê preferência aos projetos mais úteis para Windows e sem gastar tokens, mas SEMPRE entregue 5 fichas no padrão acima.",
         f"Filtro do usuário: {filtro or 'programas úteis para Windows sem gastar tokens + projetos inéditos explodindo no GitHub'}\n\nItens inéditos coletados:\n{lista_bruta}",
         fallback="\n".join(f"• [{x['fonte']} | {x['score']}] {x['titulo']}" for x in selecionados[:5]),
@@ -336,7 +336,7 @@ def cacar_novidade_opensource(state: dict[str, Any] | None = None, filtro: str =
         "Use EXATAMENTE este modelo fixo para CADA projeto em português do Brasil:\n\n"
         "🔥 dono/repo (⭐ estrelas + crescimento · Tendência da lista)\n"
         "🪟 Windows: [✅ Sim | ⚠️ Via WSL/Docker | ❌ Não] · 🖥️ Interface: [App com janela | Web | ⬛ Tela preta (terminal/CMD)] · 💰 Sem tokens: [✅ Sim | 🔑 Chave grátis | 💳 Pago]\n"
-        "📦 O que faz de verdade: [2 frases diretas explicando pra que serve na prática; se for tela preta/terminal, avise claramente].",
+        "📦 [Vá direto na explicação em 2 frases diretas — SEM escrever 'O que faz de verdade:'; se for tela preta/terminal, avise claramente].",
         f"Projetos inéditos encontrados:\n{lista}",
         fallback="\n\n".join(f"🔥 {x['repo']}\n⭐ {x['score']} · {x['tendencia']}\n📦 {x['titulo']}" for x in escolhidos),
     )
