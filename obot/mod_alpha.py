@@ -131,14 +131,48 @@ def _coletar_reddit_gringo(limit: int = 4) -> list[dict[str, str]]:
 
 
 def _compativel_windows(titulo: str) -> bool:
-    """Descarta projetos exclusivos de macOS/iOS/Linux desktop (Wayland/Hyprland/SwiftUI/etc.)."""
+    """Descarta listas awesome-*, firmware embarcado e projetos exclusivos de Mac/iOS/Linux desktop."""
     t = norm(titulo)
     bloquear = (
         "macos only", "for macos", "mac app", "swiftui", "xcode", "ios app", "iphone only",
         "android only", "hyprland", "waybar", "wayland only", "gnome extension", "kde plasma",
-        "nixos", "arch linux only", "linux kernel module",
+        "nixos", "arch linux only", "linux kernel", "esp32", "firmware", "arduino", "raspberry pi only",
+        "apple development", "curated list", "awesome ", "best practice", "openpilot",
     )
     return not any(b in t for b in bloquear)
+
+
+def _coletar_github_apps_windows(limit: int = 12) -> list[dict[str, str]]:
+    """Busca projetos recentes de apps reais para Windows/Desktop/Local AI no GitHub (garante sempre itens novos)."""
+    from datetime import timedelta
+    from obot.config import now_brt
+    out: list[dict[str, str]] = []
+    try:
+        desde = (now_brt() - timedelta(days=45)).strftime("%Y-%m-%d")
+        url = (
+            f"https://api.github.com/search/repositories?"
+            f"q=(windows+OR+desktop+OR+electron+OR+local+OR+ffmpeg+OR+ollama)+created:>{desde}+stars:>50&sort=stars&order=desc&per_page={limit}"
+        )
+        r = requests.get(url, headers={"User-Agent": "obot-jotap/1.0", "Accept": "application/vnd.github+json"}, timeout=12)
+        if r.status_code == 200:
+            for it in (r.json().get("items") or [])[:limit]:
+                repo = it.get("full_name", "")
+                desc = (it.get("description") or "")[:160]
+                stars = int(it.get("stargazers_count") or 0)
+                criado = (it.get("created_at") or "")[:10]
+                lang = it.get("language") or ""
+                out.append({
+                    "fonte": "GitHub Windows/PC 🔥",
+                    "repo": repo,
+                    "titulo": f"{repo}: {desc}" if desc else repo,
+                    "link": it.get("html_url") or f"https://github.com/{repo}",
+                    "score": f"⭐ {stars:,} (criado {criado}" + (f" · {lang}" if lang else "") + ")",
+                    "stars": str(stars),
+                    "stars_today": "0",
+                })
+    except Exception as exc:
+        logger.info("GitHub apps windows falhou: %s", exc)
+    return out
 
 
 def _md_para_html_simples(txt: str) -> str:
@@ -171,13 +205,14 @@ def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> 
     """Coleta projetos INÉDITOS compatíveis com Windows em explosão no GitHub, HN, Product Hunt e Reddit."""
     gh_trend = _coletar_github_trending(15)
     gh_novos = _coletar_github_novos_explodindo(20)
+    gh_win = _coletar_github_apps_windows(15)
     outros = _coletar_hn(8) + _coletar_product_hunt(6) + _coletar_reddit_gringo(6)
 
     hist = state.setdefault("alpha_hist", {}) if state is not None else {}
     ja_enviados = set(state.get("alpha_enviados") or []) if state is not None else set()
     itens: list[dict[str, str]] = []
     vistos: set[str] = set()
-    for x in gh_trend + gh_novos + outros:
+    for x in gh_trend + gh_win + gh_novos + outros:
         lk = x.get("link", "")
         repo = x.get("repo", "")
         if not lk or lk in vistos:
@@ -211,16 +246,13 @@ def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> 
     selecionados = itens[:14]
     lista_bruta = "\n".join(f"- [{x['fonte']} | {x['score']}] {x['titulo']} ({x['link']})" for x in selecionados)
     curadoria = ask_ai(
-        "Você é o curador do ALPHA RADAR GRINGO (caçador de projetos open-source inéditos explodindo antes de chegar no Brasil).\n"
-        "REGRAS OBRIGATÓRIAS:\n"
-        "1) Escolha SOMENTE projetos que funcionem no WINDOWS (apps Windows, multiplataforma Python/Node/Rust/Go/Electron/Web). Descarte qualquer coisa só de Mac/iOS/Linux.\n"
-        "2) PRIORIZE programas reais que podem ser instalados localmente no PC SEM gastar tokens pagos e projetos recém-criados com forte crescimento de estrelas.\n"
-        "3) Selecione os 5 MELHORES da lista abaixo e entregue em português do Brasil claro e prático.\n"
-        "4) NUNCA use tabelas (|), NUNCA use <br>, NUNCA use ### nem blocos ``` — escreva apenas texto limpo em blocos separados por linha em branco:\n\n"
-        "🔥 Nome do Projeto (Fonte · Estrelas/Crescimento exato)\n"
-        "🪟 Windows / Local sem tokens? [Sim, roda no Windows sem tokens / Híbrido / Web]\n"
-        "📦 O que faz de verdade: [2 frases simples e concretas explicando pra que serve na prática].\n"
-        "Não invente projetos nem números fora da lista.",
+        "Você é o curador do ALPHA RADAR GRINGO. SEMPRE selecione 5 projetos da lista abaixo — NUNCA recuse nem diga 'nenhum atende aos critérios'.\n"
+        "NUNCA use tabelas (|), NUNCA use <br>, NUNCA use ###.\n"
+        "Para CADA um dos 5 projetos escolhidos, siga EXATAMENTE este padrão fixo e limpo em português do Brasil:\n\n"
+        "🔥 dono/repo (Fonte · ⭐ estrelas e crescimento exato da lista)\n"
+        "🪟 Windows: [✅ Sim | ⚠️ Via WSL/Docker | ❌ Não] · 🖥️ Interface: [App com janela | Web no navegador | ⬛ Tela preta (terminal/CMD)] · 💰 Sem tokens: [✅ Sim | 🔑 Chave grátis | 💳 Pago]\n"
+        "📦 O que faz de verdade: [2 frases simples e concretas explicando pra que serve na prática; se for tela preta/terminal, avise claramente que usa comandos no terminal].\n\n"
+        "Dê preferência aos projetos mais úteis para Windows e sem gastar tokens, mas SEMPRE entregue 5 fichas no padrão acima.",
         f"Filtro do usuário: {filtro or 'programas úteis para Windows sem gastar tokens + projetos inéditos explodindo no GitHub'}\n\nItens inéditos coletados:\n{lista_bruta}",
         fallback="\n".join(f"• [{x['fonte']} | {x['score']}] {x['titulo']}" for x in selecionados[:5]),
     )
@@ -252,13 +284,14 @@ def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> 
 def cacar_novidade_opensource(state: dict[str, Any] | None = None, filtro: str = "", qtd: int = 3) -> str:
     """Caçador de novidades inéditas no GitHub & Open-Source (compatível com Windows, roda toda hora ou no botão 🔎 Vasculhar)."""
     gh_trend = _coletar_github_trending(15)
+    gh_win = _coletar_github_apps_windows(15)
     gh_novos = _coletar_github_novos_explodindo(25)
     hist = state.setdefault("alpha_hist", {}) if state is not None else {}
     ja_env = set(state.get("alpha_enviados") or []) if state is not None else set()
 
     candidatos: list[dict[str, str]] = []
     vistos: set[str] = set()
-    for x in gh_trend + gh_novos:
+    for x in gh_trend + gh_win + gh_novos:
         lk = x.get("link", "")
         repo = x.get("repo", "")
         if not lk or lk in vistos or not _compativel_windows(x.get("titulo", "")):
@@ -298,14 +331,12 @@ def cacar_novidade_opensource(state: dict[str, Any] | None = None, filtro: str =
         for x in escolhidos
     )
     texto_ia = ask_ai(
-        "Você é um Caçador de Novidades Open-Source e GitHub para Windows. "
-        "Para CADA projeto abaixo, explique de forma MUITO objetiva e prática em português do Brasil.\n"
+        "Você é um Caçador de Novidades Open-Source e GitHub. SEMPRE entregue as fichas de todos os projetos listados — NUNCA recuse.\n"
         "NUNCA use tabelas (|), NUNCA use <br>, NUNCA use ###.\n"
-        "Use EXATAMENTE este modelo limpo para cada projeto:\n\n"
-        "🔥 Nome do Projeto (dono/repo)\n"
-        "⭐ Estrelas & Tendência: [número exato + crescimento/tendência da lista]\n"
-        "📦 O que faz: [1 a 2 frases diretas explicando o que ele faz de verdade]\n"
-        "✅ Na prática funciona? [1 frase objetiva: se já está pronto para usar no Windows sem gastar tokens ou se exige setup técnico].",
+        "Use EXATAMENTE este modelo fixo para CADA projeto em português do Brasil:\n\n"
+        "🔥 dono/repo (⭐ estrelas + crescimento · Tendência da lista)\n"
+        "🪟 Windows: [✅ Sim | ⚠️ Via WSL/Docker | ❌ Não] · 🖥️ Interface: [App com janela | Web | ⬛ Tela preta (terminal/CMD)] · 💰 Sem tokens: [✅ Sim | 🔑 Chave grátis | 💳 Pago]\n"
+        "📦 O que faz de verdade: [2 frases diretas explicando pra que serve na prática; se for tela preta/terminal, avise claramente].",
         f"Projetos inéditos encontrados:\n{lista}",
         fallback="\n\n".join(f"🔥 {x['repo']}\n⭐ {x['score']} · {x['tendencia']}\n📦 {x['titulo']}" for x in escolhidos),
     )
