@@ -158,9 +158,9 @@ def _vigias_list_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
     btn_pause_all = {"text": "▶️ Retomar todos", "callback_data": "vg:pause:all"} if pausado_all else {"text": "⏸ Pausar todos", "callback_data": "vg:pause:all"}
     rows: list[list[dict[str, str]]] = [
         [
-            {"text": "🔄 Atualizar agora", "callback_data": "vg:now:all"},
+            {"text": "🔄 Atualizar", "callback_data": "vg:now:all"},
             btn_pause_all,
-            {"text": "🛑 Parar todos", "callback_data": "vg:del:all"},
+            {"text": "🗑️ Excluir todos", "callback_data": "vg:del:all"},
         ]
     ]
     for i, v in enumerate(vs[:12]):
@@ -174,9 +174,9 @@ def _vigias_list_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
             {"text": f"⏱ 1h (#{i + 1})", "callback_data": f"vg:chk:1:{i}"},
             {"text": f"⏱ 24h (#{i + 1})", "callback_data": f"vg:chk:24:{i}"},
             btn_p,
-            {"text": f"🛑 #{i + 1}", "callback_data": f"vg:del:{i}"},
+            {"text": f"🗑️ #{i + 1}", "callback_data": f"vg:del:{i}"},
         ])
-    linhas.append("\nUse <b>⏸ Pausar</b> para silenciar temporariamente ou <b>🛑 Parar</b> para remover.")
+    linhas.append("\nUse <b>⏸ Pausar</b> para silenciar temporariamente ou <b>🗑️ Excluir</b> para apagar da lista.")
     return "\n".join(linhas), {"inline_keyboard": rows}
 
 
