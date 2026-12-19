@@ -1,5 +1,5 @@
 {
-  "last_update_id": 831740496,
+  "last_update_id": 831740497,
   "chats": {
     "551453458": {
       "autorizado": true,
@@ -399,7 +399,6 @@
       },
       "aguardando": {},
       "ultimos_textos": {
-        "yt_0e0300ab": "https://www.google.com/search?q=junqueiropolis&client=ms-android-google&hs=G1rB&sca_esv=d4b7f69b26c72e04&tbm=nws&prmd=minv&sxsrf=AKL5yDgp538xa3uovRw0EehEZx1LrecZFQ:1797574166430&ei=Fs4ka6_lGZ-u1sQP5YSm4Q0&start=10&sa=N&biw=384&bih=750&dpr=1.88",
         "476f695e": "Junqueirópolis neoenergia",
         "be6e158f": "neoenergia.com",
         "1d46e292414f": "Construtor Videohive AI Gen",
@@ -428,7 +427,8 @@
         "e75c42c9": "🔥 <b>ALPHA RADAR GRINGO · GitHub & Tech</b>\n<i>(Projetos reais explodindo lá fora · foco em PC local sem gastar tokens)</i>\n\n**🔥 1. freefall**  \n*Fonte: GitHub · 31 245 estrelas (criado 2026‑12‑15)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- É um agente de voz + tela para macOS que permite conversar com qualquer modelo de IA (por exemplo, via Ollama) sem precisar de chaves de API.  \n- Instala‑se com um único script, roda totalmente offline e pode controlar o sistema, abrir apps e buscar arquivos apenas falando.\n\n---\n\n**🔥 2. vodka**  \n*Fonte: GitHub · 14 178 estrelas (criado 2026‑12‑06)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- Camada de compatibilidade D3D12 que permite rodar títulos de Xbox Series X|S como aplicativos nativos no Windows.  \n- Funciona como um launcher desktop, sem necessidade de contas ou serviços online.\n\n---\n\n**🔥 3. all‑uncensored‑ai**  \n*Fonte: GitHub · 7 987 estrelas (criado 2026‑12‑17)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- Instala e configura automaticamente o melhor modelo de linguagem aberto (via Ollama) para que você tenha uma IA “sem censura” rodando 100 % offline.  \n- Um único comando prepara tudo: baixa o modelo, otimiza para sua GPU/CPU e cria um CLI pronto para uso.\n\n---\n\n**🔥 4. opensky**  \n*Fonte: GitHub · 5 784 estrelas (criado 2026‑12‑14)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- Assistente de voz/texto que controla o desktop (abrir apps, buscar arquivos, executar scripts) usando ChatGPT, Gemini Live ou modelos locais via Ollama.  \n- Pode operar totalmente offline quando configurado com um modelo local, eliminando a necessidade de chaves pagas.\n\n---\n\n**🔥 5. cinetic**  \n*Fonte: GitHub · 4 227 estrelas (+677 hoje)*  \n💻 **Local no PC sem tokens?** Sim (local/grátis)  \n📦 **O que faz de verdade:**  \n- Biblioteca que gera “cinematic launch films” e motion‑design a partir de código, permitindo que desenvolvedores criem animações de alta qualidade programaticamente.  \n- Roda como um aplicativo desktop (Node/Electron) e não depende de serviços pagos; tudo é processado localmente.\n\n🔗 <b>Links diretos:</b>\n• <a href=\"https://github.com/mattpocock/skills\">mattpocock/skills: Sponsor Star mattpocock / skills Skills for Real Enginee</a> <i>(⭐ 352,221 (+1,243 hoje))</i>\n• <a href=\"https://github.com/Leonxlnx/cinetic\">Leonxlnx/cinetic: Sponsor Star Leonxlnx / cinetic Cinematic launch films an</a> <i>(⭐ 4,227 (+677 hoje))</i>\n• <a href=\"https://github.com/openai/pl",
         "2a2b4e07": "🔥 <b>ALPHA RADAR GRINGO · GitHub & Tech</b>\n<i>(Projetos reais explodindo lá fora · foco em PC local sem gastar tokens)</i>\n\n**🔥 freefall** (GitHub · 31 286 estrelas + 41)  \n💻 **Local no PC sem tokens?** Sim (local / grátis)  \n📦 **O que faz de verdade:**  \n1. Transforma seu macOS em um assistente de voz + tela que responde a qualquer modelo de IA que você tenha instalado localmente.  \n2. Funciona offline – basta ter o modelo na máquina que ele “fala” e controla a interface sem precisar de chaves de API pagas.  \n\n---\n\n**🔥 iDroid** (GitHub · 16 421 estrelas + 10)  \n💻 **Local no PC sem tokens?** Sim (local / grátis)  \n📦 **O que faz de verdade:**  \n1. Abre aplicativos iOS no Windows ou Linux como se fossem nativos, simulando o ambiente iOS completo.  \n2. Não requer contas da Apple nem serviços pagos; tudo roda a partir dos binários incluídos no repositório.  \n\n---\n\n**🔥 vodka** (GitHub · 14 189 estrelas + 11)  \n💻 **Local no PC sem tokens?** Sim (local / grátis)  \n📦 **O que faz de verdade:**  \n1. Camada de compatibilidade D3D12 que permite rodar títulos Xbox Series no Windows com performance de desktop.  \n2. Inclui um lançador que gerencia os jogos instalados, tudo sem precisar de subscrições ou serviços online.  \n\n---\n\n**🔥 rattle** (GitHub · 11 644 estrelas + 183)  \n💻 **Local no PC sem tokens?** Sim (local / grátis)  \n📦 **O que faz de verdade:**  \n1. Ferramenta de linha‑comando em Rust para treinar, quantizar e servir modelos de IA totalmente offline.  \n2. Gera binários otimizados que podem ser executados em CPUs ou GPUs locais, sem depender de APIs externas.  \n\n---\n\n**🔥 all-uncensored-ai** (GitHub · 7 989 estrelas + 2)  \n💻 **Local no PC sem tokens?** Sim (local / grátis)  \n📦 **O que faz de verdade:**  \n1. Instala e configura automaticamente modelos de IA “uncensored” via Ollama, permitindo uso completo no seu computador ou smartphone.  \n2. Tudo funciona offline após o download dos pesos do modelo; não há necessidade de chaves de API pagas.\n\n🔗 <b>Links diretos:</b>\n• <a href=\"https://github.com/mattpocock/skills\">mattpocock/skills: Sponsor Star mattpocock / skills Skills for Real Enginee</a> <i>(⭐ 352,237 (+1,243 hoje) · 📈 salto +16 (352221→352237))</i>\n• <a href=\"https://github.com/Leonxlnx/cinetic\">Leonxlnx/cinetic: Sponsor Star Leonxlnx / cinetic Cinematic launch films an</a> <i>(⭐ 4,239 (+677 hoje) · 📈 salto +12 (4227→4239))</i>\n• <a href=\"https://github.com/openai/plugins\">openai/plugins: Star openai / plugins OpenAI Plugins</a> <i>(⭐ 12,078 (+1,136 hoje) · 📈 salto +1 (12077→12078))</i>\n• <a href=\"https://github.com/php/php-src\">php/php-src: Star php / p",
         "88163d06": "🔥 <b>ALPHA RADAR GRINGO · GitHub & Tech</b>\n<i>(Projetos reais explodindo lá fora · foco em PC local sem gastar tokens)</i>\n\n**⚡️ ALPHA RADAR GRINGO – 5 projetos *realmente* instaláveis no seu PC (sem precisar de tokens pagos) e que estão explodindo em estrelas no GitHub**\n\n| # | 🔥 Nome do Projeto (⭐ Estrelas / Crescimento) | 💻 Instalação local? | 📦 O que faz de verdade (2 frases curtas) |\n|---|-----------------------------------------------|----------------------|-------------------------------------------|\n| 1 | **freefall** – 31 294 ⭐ (+8) &lt;br&gt;*(walidboulanouar/freefall)* | **Sim** – aplicativo desktop para macOS (binário . app) | • Transforma seu Mac em um assistente de voz + tela: fala, clica, abre arquivos e controla apps. &lt;br&gt;• Usa **qualquer** modelo de IA que você tenha instalado localmente (ex.: Ollama, Llama CPP), sem precisar de chaves de API. |\n| 2 | **all‑uncensored‑ai** – 7 989 ⭐ (+33) &lt;br&gt;*(51bodila/all-uncensored-ai)* | **Sim** – script Python + Docker (ou binário stand‑alone) | • Instala, escolhe e afina o melhor modelo de linguagem aberto no seu computador, tudo em um comando. &lt;br&gt;• Funciona totalmente offline via Ollama ou Llama CPP, sem custos de token ou conexão à nuvem. |\n| 3 | **vodka** – 14 191 ⭐ (+2) &lt;br&gt;*(skuza-oss/vodka)* | **Sim** – launcher Windows + bibliotecas D3D12 (instalação via .exe) | • Camada de compatibilidade que permite rodar jogos e aplicativos Xbox Series X/S na sua máquina Windows usando Direct3D 12. &lt;br&gt;• Inclui um desktop launcher que gerencia perfis, ajustes de performance e captura de tela, tudo offline. |\n| 4 | **rattle** – 11 677 ⭐ (+33) &lt;br&gt;*(anthropics/rattle)* | **Sim** – binário Rust ( cargo install ou arquivo . exe ) | • Ferramenta de automação de fluxo de trabalho para IA local: cria, treina e serve modelos em containers Docker ou diretamente na máquina. &lt;br&gt;• Possui UI CLI e Web leve que roda sem precisar de chaves de API externas. |\n| 5 | **Game‑Anything** – 8 413 ⭐ (sem salto indicado) &lt;br&gt;*(HKUDS/Game-Anything)* | **Sim (Híbrido)** – app Electron/Node que pode ser baixado e executado offline | • Plataforma “play‑learn” que reúne jogos educativos, puzzles de programação e mini‑simuladores, tudo em um único executável. &lt;br&gt;• Não depende de serviços na nuvem; os jogos são arquivos estáticos incluídos no pacote. |\n\n### Como começar (passo‑a‑passo rápido)\n\n| Projeto | Instalação em 2‑3 linhas |\n|---|---|\n| **freefall** | ```bash&lt;br&gt;# clone &amp; compile (requires Rust &amp; Cargo)&lt;br&gt;git clone https://github.com/walidboulanouar/f",
-        "e0b65a39": "🔥 <b>ALPHA RADAR GRINGO · GitHub & Tech</b>\n<i>(Projetos reais explodindo lá fora · foco em PC local sem gastar tokens)</i>\n\n**⚡️ ALPHA RADAR GRINGO – Top 5 projetos open‑source que rolam no seu PC sem precisar de tokens pagos**\n\n| # | Projeto | Fonte &amp; estrelas (crescimento) | 💻 Instalação local? | 📦 O que faz de verdade |\n|---|---------|--------------------------------|----------------------|------------------------|\n| 1 | **freefall** | GitHub · **31 294 ⭐** (+ 31 294 hoje) – criado em 2026‑12‑15 | **Sim (local/grátis)** | • Transforma a sua máquina em um agente de voz + tela que responde a qualquer modelo de IA (Ollama, Llama 3, etc.). &lt;br&gt;• Funciona em macOS, mas pode ser usado com modelos offline, sem precisar de chaves de API pagas. |\n| 2 | **iDroid** | GitHub · **16 423 ⭐** (+ 16 423 hoje) – criado em 2026‑12‑09 | **Sim (local/grátis)** | • Emula a experiência de abrir apps iOS diretamente no Windows/Linux/macOS, usando camadas de renderização leve. &lt;br&gt;• Não requer nenhum serviço de nuvem; tudo roda como binário nativo no seu PC. |\n| 3 | **vodka** | GitHub · **14 191 ⭐** (+ 14 191 hoje) – criado em 2026‑12‑06 | **Sim (local/grátis)** | • Camada de compatibilidade D3D12 que permite rodar jogos e aplicativos da Xbox Series S/X em Windows com performance nativa. &lt;br&gt;• Inclui um launcher desktop para gerenciar títulos instalados, tudo offline. |\n| 4 | **all‑uncensored‑ai** | GitHub · **7 989 ⭐** (+ 7 989 hoje) – criado em 2026‑12‑17 | **Sim (local/grátis)** | • Instala e ajusta automaticamente o melhor modelo de IA “uncensored” (via Ollama) no seu computador ou smartphone. &lt;br&gt;• Um único comando deixa a IA pronta para uso, sem necessidade de chaves de API ou pagamento. |\n| 5 | **opensky** | GitHub · **5 792 ⭐** (+ 5 792 hoje) – criado em 2026‑12‑14 | **Sim (local/grátis)** | • Assistente de voz/texto que controla o desktop (abrir apps, buscar arquivos, executar scripts) usando ChatGPT, Gemini Live ou modelos offline. &lt;br&gt;• Funciona em macOS, Windows e Linux sem depender de serviços pagos. |\n\n### Como começar (passo a passo rápido)\n\n1. **Clone o repositório**  \n   ```bash\n   git clone https://github.com/&lt;user&gt;/&lt;repo&gt;.git\n   cd &lt;repo&gt;\n   ```\n\n2. **Instale as dependências** (geralmente Python / Node / Rust ou binários pre‑compilados).  \n   Exemplo para *freefall*:  \n   ```bash\n   pip install -r requirements.txt\n   ```\n\n3. **Rode o programa**  \n   ```bash\n   python run.py        # ou ./run.sh, ou ./vodka.exe, etc.\n   ```\n\n4. **Opcional: crie um atalho** no menu/startup para ter o assistente sempre à mã"
+        "e0b65a39": "🔥 <b>ALPHA RADAR GRINGO · GitHub & Tech</b>\n<i>(Projetos reais explodindo lá fora · foco em PC local sem gastar tokens)</i>\n\n**⚡️ ALPHA RADAR GRINGO – Top 5 projetos open‑source que rolam no seu PC sem precisar de tokens pagos**\n\n| # | Projeto | Fonte &amp; estrelas (crescimento) | 💻 Instalação local? | 📦 O que faz de verdade |\n|---|---------|--------------------------------|----------------------|------------------------|\n| 1 | **freefall** | GitHub · **31 294 ⭐** (+ 31 294 hoje) – criado em 2026‑12‑15 | **Sim (local/grátis)** | • Transforma a sua máquina em um agente de voz + tela que responde a qualquer modelo de IA (Ollama, Llama 3, etc.). &lt;br&gt;• Funciona em macOS, mas pode ser usado com modelos offline, sem precisar de chaves de API pagas. |\n| 2 | **iDroid** | GitHub · **16 423 ⭐** (+ 16 423 hoje) – criado em 2026‑12‑09 | **Sim (local/grátis)** | • Emula a experiência de abrir apps iOS diretamente no Windows/Linux/macOS, usando camadas de renderização leve. &lt;br&gt;• Não requer nenhum serviço de nuvem; tudo roda como binário nativo no seu PC. |\n| 3 | **vodka** | GitHub · **14 191 ⭐** (+ 14 191 hoje) – criado em 2026‑12‑06 | **Sim (local/grátis)** | • Camada de compatibilidade D3D12 que permite rodar jogos e aplicativos da Xbox Series S/X em Windows com performance nativa. &lt;br&gt;• Inclui um launcher desktop para gerenciar títulos instalados, tudo offline. |\n| 4 | **all‑uncensored‑ai** | GitHub · **7 989 ⭐** (+ 7 989 hoje) – criado em 2026‑12‑17 | **Sim (local/grátis)** | • Instala e ajusta automaticamente o melhor modelo de IA “uncensored” (via Ollama) no seu computador ou smartphone. &lt;br&gt;• Um único comando deixa a IA pronta para uso, sem necessidade de chaves de API ou pagamento. |\n| 5 | **opensky** | GitHub · **5 792 ⭐** (+ 5 792 hoje) – criado em 2026‑12‑14 | **Sim (local/grátis)** | • Assistente de voz/texto que controla o desktop (abrir apps, buscar arquivos, executar scripts) usando ChatGPT, Gemini Live ou modelos offline. &lt;br&gt;• Funciona em macOS, Windows e Linux sem depender de serviços pagos. |\n\n### Como começar (passo a passo rápido)\n\n1. **Clone o repositório**  \n   ```bash\n   git clone https://github.com/&lt;user&gt;/&lt;repo&gt;.git\n   cd &lt;repo&gt;\n   ```\n\n2. **Instale as dependências** (geralmente Python / Node / Rust ou binários pre‑compilados).  \n   Exemplo para *freefall*:  \n   ```bash\n   pip install -r requirements.txt\n   ```\n\n3. **Rode o programa**  \n   ```bash\n   python run.py        # ou ./run.sh, ou ./vodka.exe, etc.\n   ```\n\n4. **Opcional: crie um atalho** no menu/startup para ter o assistente sempre à mã",
+        "f5c22bd3": "🔥 <b>ALPHA RADAR GRINGO · Windows & Open-Source</b>\n<i>(100% inéditos · compatíveis com Windows · foco em uso local sem tokens)</i>\n\n🔥 fastrepl/anarlog (GitHub · ⭐ 10,673 (+24 hoje))  \n🪟 Windows / Local sem tokens? [Sim, roda no Windows sem tokens]  \n📦 O que faz de verdade: Um bloco de notas inteligente que salva tudo localmente em SQLite. Permite criar, editar e buscar anotações com suporte a IA sem necessidade de conexão com a internet.  \n\n🔥 aquasecurity/trivy (GitHub · ⭐ 41,147 (+323 hoje))  \n🪟 Windows / Local sem tokens? [Sim, roda no Windows sem tokens]  \n📦 O que faz de verdade: Scanner de vulnerabilidades que analisa containers, imagens de VM e repositórios de código. Gera relatórios detalhados de falhas, configurações incorretas e segredos expostos.  \n\n🔥 obra/superpowers (GitHub · ⭐ 340,529 (+712 hoje))  \n🪟 Windows / Local sem tokens? [Sim, roda no Windows sem tokens]  \n📦 O que faz de verdade: Framework de “skills” que permite criar agentes de software capazes de executar tarefas automatizadas. Integra-se a projetos Node, Python ou Rust e pode ser usado como aplicação desktop via Electron.  \n\n🔥 Leonxlnx/cinetic (GitHub · ⭐ 4,256 (+677 hoje))  \n🪟 Windows / Local sem tokens? [Sim, roda no Windows sem tokens]  \n📦 O que faz de verdade: Gera filmes de lançamento e animações de motion design a partir de código. Usa bibliotecas JavaScript/Node para renderizar vídeos prontos para uso em apresentações ou marketing.  \n\n🔥 unitycatalog/unitycatalog (GitHub · ⭐ 4,097 (+68 hoje))  \n🪟 Windows / Local sem tokens? [Sim, roda no Windows sem tokens]  \n📦 O que faz de verdade: Catálogo open‑source para organizar e descobrir metadados de dados e IA. Funciona como um serviço Python que pode ser instalado localmente e usado em pipelines de ciência de dados no Windows.\n\n🔗 <b>Links diretos:</b>\n• <a href=\"https://github.com/mattpocock/skills\">mattpocock/skills: Sponsor Star mattpocock / skills Skills for Real Enginee</a> <i>(⭐ 352,255 (+1,243 hoje) · 📈 salto +11 (352244→352255))</i>\n• <a href=\"https://github.com/Leonxlnx/cinetic\">Leonxlnx/cinetic: Sponsor Star Leonxlnx / cinetic Cinematic launch films an</a> <i>(⭐ 4,256 (+677 hoje) · 📈 salto +8 (4248→4256))</i>\n• <a href=\"https://github.com/openai/plugins\">openai/plugins: Star openai / plugins OpenAI Plugins</a> <i>(⭐ 12,083 (+1,136 hoje) · 📈 salto +3 (12080→12083))</i>\n• <a href=\"https://github.com/php/php-src\">php/php-src: Star php / php-src The PHP Interpreter</a> <i>(⭐ 42,005 (+24 hoje) · 📈 salto +1 (42004→42005))</i>\n• <a href=\"https://github.com/google-gemini/gemini-skills\">google-gemini/gemini-skills: Star google-ge"
       },
       "novidades_dia": "2026-12-18",
       "novidades_hoje": [
@@ -490,22 +490,55 @@
     ]
   },
   "menu_ids": {
-    "551453458": 418
+    "551453458": 421
   },
   "alpha_hist": {
-    "mattpocock/skills": 352244,
-    "Leonxlnx/cinetic": 4248,
-    "openai/plugins": 12080,
-    "php/php-src": 42004,
-    "google-gemini/gemini-skills": 6664,
-    "commaai/openpilot": 65897,
-    "shanraisshan/claude-code-best-practice": 73729,
+    "mattpocock/skills": 352255,
+    "Leonxlnx/cinetic": 4256,
+    "openai/plugins": 12083,
+    "php/php-src": 42005,
+    "google-gemini/gemini-skills": 6667,
+    "commaai/openpilot": 65899,
+    "shanraisshan/claude-code-best-practice": 73733,
     "walidboulanouar/freefall": 31294,
-    "tiann/iDroid": 16423,
-    "skuza-oss/vodka": 14191,
-    "anthropics/rattle": 11677,
-    "HKUDS/Game-Anything": 8413,
-    "51bodila/all-uncensored-ai": 7989,
-    "saadkamal/opensky": 5792
-  }
+    "tiann/iDroid": 16433,
+    "skuza-oss/vodka": 14200,
+    "anthropics/rattle": 11806,
+    "HKUDS/Game-Anything": 8416,
+    "51bodila/all-uncensored-ai": 7990,
+    "saadkamal/opensky": 5792,
+    "obra/superpowers": 340529,
+    "unitycatalog/unitycatalog": 4097,
+    "fastrepl/anarlog": 10673,
+    "aquasecurity/trivy": 41147,
+    "vllm-project/vllm-ascend": 3528,
+    "NVIDIA/physicsnemo": 3870,
+    "ACE-Music/ACE-Music-V1-Flash": 4963,
+    "RitOnchain/awesome-claude-trading": 4723,
+    "51bodila/quant-trading-math": 4099,
+    "doorlessai/explainer-video": 3690,
+    "anshpay/simbox": 3679,
+    "Misakago/langcore-live2d-studio": 3671,
+    "QwenLM/Qwen-SVG": 3500,
+    "lymvista/DeskDive": 3498,
+    "sai2fast/zword": 3293,
+    "RitOnchain/awesome-free-ai-apis": 3204,
+    "jonathanmuller/NoModem": 2899,
+    "QwinkleTee/fastsh": 2650,
+    "azakhary/humanoit": 2590
+  },
+  "alpha_enviados": [
+    "https://github.com/mattpocock/skills",
+    "mattpocock/skills",
+    "https://github.com/Leonxlnx/cinetic",
+    "Leonxlnx/cinetic",
+    "https://github.com/obra/superpowers",
+    "obra/superpowers",
+    "https://github.com/unitycatalog/unitycatalog",
+    "unitycatalog/unitycatalog",
+    "https://github.com/fastrepl/anarlog",
+    "fastrepl/anarlog",
+    "https://github.com/aquasecurity/trivy",
+    "aquasecurity/trivy"
+  ]
 }
