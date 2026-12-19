@@ -42,7 +42,28 @@ def _ffmpeg() -> str | None:
 
 
 def extrair_pagina_completa(url: str) -> tuple[str, str, str]:
-    """Extrai (titulo, texto_limpo, url_imagem_capa) de qualquer URL (com fallback Jina Reader)."""
+    """Extrai (titulo, texto_limpo, url_imagem_capa) de qualquer URL — incluindo transcrição real de vídeos do YouTube."""
+    from obot.mod_youtube import _limpar_fala, _titulo_youtube, extrair_video_id
+
+    vid = extrair_video_id(url)
+    if vid:
+        tit_yt = _titulo_youtube(vid) or f"YouTube {vid}"
+        img_yt = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+        try:
+            from youtube_transcript_api import YouTubeTranscriptApi
+            api = YouTubeTranscriptApi()
+            if hasattr(api, "fetch"):
+                trechos = list(api.fetch(vid, languages=["pt", "pt-BR", "en", "es"]))
+                falas = [_limpar_fala(getattr(t, "text", "")) for t in trechos]
+            else:
+                trechos = YouTubeTranscriptApi.get_transcript(vid, languages=["pt", "pt-BR", "en", "es"])
+                falas = [_limpar_fala(t.get("text", "")) for t in trechos]
+            txt_yt = " ".join(f for f in falas if f)[:9000]
+            if txt_yt:
+                return tit_yt, txt_yt, img_yt
+        except Exception:
+            pass
+
     raw = ""
     try:
         raw = fetch_text(url, timeout=18)
