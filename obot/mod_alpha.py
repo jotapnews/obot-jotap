@@ -40,33 +40,68 @@ def _coletar_hn(limit: int = 5) -> list[dict[str, str]]:
     return out
 
 
-def _coletar_github_trending(limit: int = 8) -> list[dict[str, str]]:
-    """Coleta repositórios em alta HOJE no GitHub Trending com estrelas totais e estrelas ganhas hoje."""
+def _coletar_github_trending(limit: int = 8, since: str = "daily") -> list[dict[str, str]]:
+    """Coleta repositórios em alta no GitHub Trending (daily = hoje, weekly = semana)."""
     out: list[dict[str, str]] = []
+    rot_fonte = "Bombou hoje" if since == "daily" else "Bombou na semana"
+    rot_tempo = "hoje" if since == "daily" else "na semana"
     try:
-        raw = fetch_text("https://github.com/trending?since=daily", timeout=15)
+        raw = fetch_text(f"https://github.com/trending?since={since}", timeout=15)
         for bloco in re.findall(r"<article\b[^>]*class=[\"'][^\"']*Box-row[^\"']*[\"'][^>]*>(.*?)</article>", raw, re.S | re.I)[:limit]:
             m_repo = re.search(r'<h2[^>]*>.*?href="(/[^"]+)"', bloco, re.S | re.I)
             m_desc = re.search(r"<p[^>]*>(.*?)</p>", bloco, re.S | re.I)
-            m_hoje = re.search(r"([\d,\.]+)\s+stars?\s+today", bloco, re.I)
+            m_per = re.search(r"([\d,\.]+)\s+stars?\s+(?:today|this week)", bloco, re.I)
             m_tot = re.search(r'href="/[^"]+/stargazers"[^>]*>.*?([\d,\.]+)\s*</a>', bloco, re.S | re.I)
             if m_repo:
                 repo = m_repo.group(1).strip("/")
                 desc = clean_html(m_desc.group(1))[:160] if m_desc else ""
-                hoje = int(re.sub(r"[^\d]", "", m_hoje.group(1))) if m_hoje else 0
+                ganho = int(re.sub(r"[^\d]", "", m_per.group(1))) if m_per else 0
                 tot = int(re.sub(r"[^\d]", "", m_tot.group(1))) if m_tot else 0
-                score = f"⭐ {tot:,} (+{hoje:,} hoje)" if hoje else (f"⭐ {tot:,}" if tot else "🔥 em alta hoje")
+                score = f"⭐ {tot:,} (+{ganho:,} {rot_tempo})" if ganho else (f"⭐ {tot:,}" if tot else f"🔥 {rot_fonte}")
                 out.append({
-                    "fonte": "GitHub Trending",
+                    "fonte": rot_fonte,
                     "repo": repo,
                     "titulo": f"{repo}: {desc}" if desc else repo,
                     "link": f"https://github.com/{repo}",
                     "score": score,
                     "stars": str(tot),
-                    "stars_today": str(hoje),
+                    "stars_today": str(ganho),
                 })
     except Exception as exc:
-        logger.info("GitHub Trending falhou: %s", exc)
+        logger.info("GitHub Trending (%s) falhou: %s", since, exc)
+    return out
+
+
+def _coletar_github_criado_hoje(limit: int = 12) -> list[dict[str, str]]:
+    """Pega o NOVO DE VERDADE: repositórios criados HOJE (ou nas últimas 24h) já com >10 estrelas."""
+    from datetime import timedelta
+    from obot.config import now_brt
+    out: list[dict[str, str]] = []
+    for dias_atras in (0, 1):
+        try:
+            data_ref = (now_brt() - timedelta(days=dias_atras)).strftime("%Y-%m-%d")
+            url = f"https://api.github.com/search/repositories?q=created:>={data_ref}+stars:>10&sort=stars&order=desc&per_page={limit}"
+            r = requests.get(url, headers={"User-Agent": "obot-jotap/1.0", "Accept": "application/vnd.github+json"}, timeout=12)
+            if r.status_code == 200:
+                items = r.json().get("items") or []
+                for it in items[:limit]:
+                    repo = it.get("full_name", "")
+                    desc = (it.get("description") or "")[:160]
+                    stars = int(it.get("stargazers_count") or 0)
+                    lang = it.get("language") or ""
+                    out.append({
+                        "fonte": "Criado hoje 🆕" if dias_atras == 0 else "Criado ontem 🆕",
+                        "repo": repo,
+                        "titulo": f"{repo}: {desc}" if desc else repo,
+                        "link": it.get("html_url") or f"https://github.com/{repo}",
+                        "score": f"🆕 {stars:,} estrelas (criado {data_ref}" + (f" · {lang}" if lang else "") + ")",
+                        "stars": str(stars),
+                        "stars_today": str(stars),
+                    })
+                if len(out) >= 4:
+                    break
+        except Exception as exc:
+            logger.info("GitHub criado hoje falhou: %s", exc)
     return out
 
 
@@ -203,16 +238,18 @@ def _md_para_html_simples(txt: str) -> str:
 
 def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> str:
     """Coleta projetos INÉDITOS compatíveis com Windows em explosão no GitHub, HN, Product Hunt e Reddit."""
-    gh_trend = _coletar_github_trending(15)
-    gh_novos = _coletar_github_novos_explodindo(20)
-    gh_win = _coletar_github_apps_windows(15)
-    outros = _coletar_hn(8) + _coletar_product_hunt(6) + _coletar_reddit_gringo(6)
+    gh_trend = _coletar_github_trending(12, since="daily")
+    gh_sem = _coletar_github_trending(10, since="weekly")
+    gh_nasc = _coletar_github_criado_hoje(10)
+    gh_novos = _coletar_github_novos_explodindo(15)
+    gh_win = _coletar_github_apps_windows(12)
+    outros = _coletar_hn(6) + _coletar_product_hunt(5) + _coletar_reddit_gringo(5)
 
     hist = state.setdefault("alpha_hist", {}) if state is not None else {}
     ja_enviados = set(state.get("alpha_enviados") or []) if state is not None else set()
     itens: list[dict[str, str]] = []
     vistos: set[str] = set()
-    for x in gh_trend + gh_win + gh_novos + outros:
+    for x in gh_trend + gh_nasc + gh_sem + gh_win + gh_novos + outros:
         lk = x.get("link", "")
         repo = x.get("repo", "")
         if not lk or lk in vistos:
@@ -284,15 +321,26 @@ def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> 
 
 def cacar_novidade_opensource(state: dict[str, Any] | None = None, filtro: str = "", qtd: int = 3) -> str:
     """Caçador de novidades inéditas no GitHub & Open-Source (compatível com Windows, roda toda hora ou no botão 🔎 Vasculhar)."""
-    gh_trend = _coletar_github_trending(15)
-    gh_win = _coletar_github_apps_windows(15)
-    gh_novos = _coletar_github_novos_explodindo(25)
+    gh_hoje = _coletar_github_trending(12, since="daily")
+    gh_sem = _coletar_github_trending(12, since="weekly")
+    gh_nasc = _coletar_github_criado_hoje(12)
+    gh_win = _coletar_github_apps_windows(12)
+    gh_novos = _coletar_github_novos_explodindo(15)
     hist = state.setdefault("alpha_hist", {}) if state is not None else {}
     ja_env = set(state.get("alpha_enviados") or []) if state is not None else set()
 
+    # Intercala as 3 fontes pedidas (1️⃣ Bombou hoje · 2️⃣ Bombou na semana · 3️⃣ Criado hoje) para sempre trazer variedade!
+    fila_intercalada: list[dict[str, str]] = []
+    grupos = [gh_hoje, gh_nasc, gh_sem, gh_win, gh_novos]
+    max_len = max((len(g) for g in grupos), default=0)
+    for i in range(max_len):
+        for g in grupos:
+            if i < len(g):
+                fila_intercalada.append(g[i])
+
     candidatos: list[dict[str, str]] = []
     vistos: set[str] = set()
-    for x in gh_trend + gh_win + gh_novos:
+    for x in fila_intercalada:
         lk = x.get("link", "")
         repo = x.get("repo", "")
         if not lk or lk in vistos or not _compativel_windows(x.get("titulo", "")):
