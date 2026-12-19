@@ -83,8 +83,16 @@ def _parse_feed(xml_txt: str) -> list[dict[str, str]]:
                 data_txt = dt_p.astimezone(now_brt().tzinfo).strftime("%d/%m/%Y %Hh%M")
             except Exception:
                 pass
+        img_u = ""
+        m_im = (
+            re.search(r'<media:(?:thumbnail|content)[^>]+url=["\'](https?://[^"\']+)', bloco, re.I)
+            or re.search(r'<enclosure[^>]+url=["\'](https?://[^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)', bloco, re.I)
+            or re.search(r'<img[^>]+src=["\'](https?://[^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)', html_lib.unescape(bloco), re.I)
+        )
+        if m_im:
+            img_u = m_im.group(1).strip()
         if titulo and link:
-            out.append({"titulo": titulo[:180], "link": link, "data": data_txt})
+            out.append({"titulo": titulo[:180], "link": link, "data": data_txt, "img": img_u})
     return out
 
 
@@ -307,6 +315,33 @@ def card_kb_expandido(hc: str, is_yt: bool = False) -> dict[str, Any]:
     return {"inline_keyboard": rows}
 
 
+def _descobrir_imagem_link(url: str) -> str:
+    """Encontra a imagem de capa (YouTube thumb, og:image, twitter:image ou <img> principal) de qualquer link."""
+    m_yt = re.search(r"(?:v=|youtu\.be/|shorts/|live/)([A-Za-z0-9_-]{11})", url or "")
+    if m_yt:
+        return f"https://i.ytimg.com/vi/{m_yt.group(1)}/hqdefault.jpg"
+    if not re.match(r"^https?://", url or "", re.I):
+        return ""
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=8)
+        if r.status_code != 200:
+            return ""
+        raw = r.text[:45000]
+        m = (
+            re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', raw, re.I)
+            or re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', raw, re.I)
+            or re.search(r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)', raw, re.I)
+            or re.search(r'<img[^>]+(?:data-src|src)=["\'](https?://[^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)', raw, re.I)
+        )
+        if m:
+            u = urllib.parse.urljoin(url, m.group(1).strip())
+            if not re.search(r"(logo|favicon|icon|avatar|pixel|blank|spinner)", u, re.I):
+                return u
+    except Exception:
+        pass
+    return ""
+
+
 def enviar_card_novidade(
     tg,
     chat_id: str,
@@ -317,8 +352,9 @@ def enviar_card_novidade(
     data_txt: str = "",
     lang: str = "pt",
     nota_sinal: int | None = None,
+    img_url: str = "",
 ) -> str:
-    """Envia 1 card visual limpo (imagem grande + 1 linha de botões expansível via '⋯ Mais')."""
+    """Envia 1 card visual limpo com IMAGEM DE CAPA real (sendPhoto) + 1 linha de botões expansível via '⋯ Mais'."""
     hc = hash_conteudo(titulo_pt)
     nota_lang = f" <i>(traduzido de {lang})</i>" if lang and lang != "pt" else ""
     tag_sinal = f" · 🎯 <b>{nota_sinal}/10</b>" if nota_sinal is not None else ""
@@ -333,7 +369,26 @@ def enviar_card_novidade(
     if re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)", link, re.I):
         ult[f"yt_{hc}"] = link
     registrar_novidade_dia(ch, titulo_pt, site)
-    tg.send_message(chat_id, msg, reply_markup=card_kb_compacto(hc), disable_preview=False)
+
+    kb = card_kb_compacto(hc)
+    enviado_foto = False
+    capa = (img_url or "").strip() or _descobrir_imagem_link(link)
+    if capa and hasattr(tg, "send_photo_url"):
+        res_f = tg.send_photo_url(chat_id, capa, caption=msg, reply_markup=kb)
+        if res_f and res_f.get("ok"):
+            enviado_foto = True
+        elif hasattr(tg, "send_photo_bytes"):
+            # Se o site bloqueia hotlink do Telegram, baixa com Referer e sobe os bytes direto!
+            try:
+                h_img = dict(HEADERS, Referer=link)
+                ri = requests.get(capa, headers=h_img, timeout=10)
+                if ri.status_code == 200 and len(ri.content) > 2500 and "image" in (ri.headers.get("Content-Type") or "image"):
+                    res_b = tg.send_photo_bytes(chat_id, ri.content, caption=msg, reply_markup=kb)
+                    enviado_foto = bool(res_b and res_b.get("ok"))
+            except Exception:
+                pass
+    if not enviado_foto:
+        tg.send_message(chat_id, msg, reply_markup=kb, disable_preview=False)
     try:
         from obot.mod_cerebro import avaliar_regras_item, memorizar_item
         memorizar_item(ch, "novidade", titulo_pt, f"{site} · {titulo_pt}", link)
@@ -377,7 +432,7 @@ def enviar_recentes_com_imagem(tg, chat_id: str, ch: dict[str, Any], alvo: str, 
         hc = hash_conteudo(titulo_pt)
         if hc and hc in env_hashes:
             continue
-        enviar_card_novidade(tg, chat_id, ch, titulo_pt, it["link"], site, it.get("data", ""), lang)
+        enviar_card_novidade(tg, chat_id, ch, titulo_pt, it["link"], site, it.get("data", ""), lang, img_url=it.get("img", ""))
         urls_ok.append(it["link"])
         if hc:
             hashes_ok.append(hc)
@@ -496,7 +551,7 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
                     if hc:
                         env_hashes.add(hc)
                     continue
-            enviar_card_novidade(tg, chat_id, ch, titulo_pt, it["link"], site, it.get("data", ""), lang, nota_sinal=nota_s)
+            enviar_card_novidade(tg, chat_id, ch, titulo_pt, it["link"], site, it.get("data", ""), lang, nota_sinal=nota_s, img_url=it.get("img", ""))
             env_urls.add(it["link"])
             if hc:
                 env_hashes.add(hc)

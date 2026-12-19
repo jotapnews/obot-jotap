@@ -191,6 +191,26 @@ class TelegramBot:
             payload["reply_markup"] = reply_markup
         return self._call("sendPhoto", payload, timeout=45)
 
+    def send_photo_bytes(
+        self,
+        chat_id: str | int,
+        img_bytes: bytes,
+        filename: str = "capa.jpg",
+        caption: str = "",
+        reply_markup: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        import json
+        cid = str(chat_id)
+        self._touched.add(cid)
+        data: dict[str, Any] = {
+            "chat_id": cid,
+            "caption": caption[:1000],
+            "parse_mode": "HTML",
+        }
+        if reply_markup:
+            data["reply_markup"] = json.dumps(reply_markup, ensure_ascii=False)
+        return self._call("sendPhoto", data, files={"photo": (filename, img_bytes, "image/jpeg")}, timeout=60)
+
     def answer_callback(self, cb_id: str, text: str = "") -> dict[str, Any]:
         return self._call("answerCallbackQuery", {"callback_query_id": cb_id, "text": (text or "")[:190]})
 
