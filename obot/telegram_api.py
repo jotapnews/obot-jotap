@@ -218,6 +218,17 @@ class TelegramBot:
             payload["reply_markup"] = reply_markup
         return self._call("editMessageText", payload)
 
+    def edit_reply_markup(
+        self,
+        chat_id: str | int,
+        message_id: int,
+        reply_markup: dict[str, Any],
+    ) -> dict[str, Any]:
+        return self._call(
+            "editMessageReplyMarkup",
+            {"chat_id": str(chat_id), "message_id": int(message_id), "reply_markup": reply_markup},
+        )
+
     def download_file(self, file_id: str, dest: Path) -> Path | None:
         info = self._call("getFile", {"file_id": file_id})
         fpath = (info.get("result") or {}).get("file_path")

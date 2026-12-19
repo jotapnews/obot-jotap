@@ -263,41 +263,77 @@ def _parse_data_br(data_str: str) -> datetime | None:
         return None
 
 
-def enviar_card_novidade(tg, chat_id: str, ch: dict[str, Any], titulo_pt: str, link: str, site: str, data_txt: str = "", lang: str = "pt") -> str:
-    """Envia 1 card visual com preview de imagem (disable_preview=False) e botões completos de Estúdio IA."""
+def card_kb_compacto(hc: str) -> dict[str, Any]:
+    """Layout limpo estilo App Pago: 1 única linha enxuta com 'Ler aqui' e '⋯ Mais'."""
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "📖 Ler aqui", "callback_data": f"st:sum:{hc}"},
+                {"text": "🎙️ Podcast", "callback_data": f"st:pod:{hc}"},
+                {"text": "⭐ Salvar", "callback_data": f"fav:add:{hc}"},
+                {"text": "⋯ Mais", "callback_data": f"card:more:{hc}"},
+            ]
+        ]
+    }
+
+
+def card_kb_expandido(hc: str, is_yt: bool = False) -> dict[str, Any]:
+    """Layout expandido no lugar ao clicar em '⋯ Mais'."""
+    rows = [
+        [
+            {"text": "📖 Ler aqui", "callback_data": f"st:sum:{hc}"},
+            {"text": "🎙️ Podcast", "callback_data": f"st:pod:{hc}"},
+            {"text": "⭐ Salvar", "callback_data": f"fav:add:{hc}"},
+            {"text": "🔼 Menos", "callback_data": f"card:less:{hc}"},
+        ],
+        [
+            {"text": "🔎 Ponto Cego", "callback_data": f"al:blind:{hc}"},
+            {"text": "⚖️ Conselho", "callback_data": f"al:counc:{hc}"},
+            {"text": "📱 Post", "callback_data": f"st:post:{hc}"},
+            {"text": "🎬 Reel", "callback_data": f"st:reel:{hc}"},
+        ],
+        [
+            {"text": "👍", "callback_data": f"fb:up:{hc}"},
+            {"text": "👎", "callback_data": f"fb:dn:{hc}"},
+            {"text": "🎧 Ouvir", "callback_data": f"tts:{hc}"},
+        ],
+    ]
+    if is_yt:
+        rows.append([
+            {"text": "✂️ Cortes", "callback_data": f"st:cut:{hc}"},
+            {"text": "🎵 Áudio MP3", "callback_data": f"yt:aud:{hc}"},
+            {"text": "⏩ Vídeo 1.5x", "callback_data": f"yt:spd:{hc}"},
+        ])
+    return {"inline_keyboard": rows}
+
+
+def enviar_card_novidade(
+    tg,
+    chat_id: str,
+    ch: dict[str, Any],
+    titulo_pt: str,
+    link: str,
+    site: str,
+    data_txt: str = "",
+    lang: str = "pt",
+    nota_sinal: int | None = None,
+) -> str:
+    """Envia 1 card visual limpo (imagem grande + 1 linha de botões expansível via '⋯ Mais')."""
     hc = hash_conteudo(titulo_pt)
     nota_lang = f" <i>(traduzido de {lang})</i>" if lang and lang != "pt" else ""
+    tag_sinal = f" · 🎯 <b>{nota_sinal}/10</b>" if nota_sinal is not None else ""
     msg = (
-        f"🌍 <b>NOVIDADE · {esc(site)}</b>\n"
+        f"🌍 <b>{esc(site)}</b>{tag_sinal}\n"
         f'🆕 <a href="{esc(link)}"><b>{esc(titulo_pt)}</b></a>{nota_lang}'
         + (f"\n🕒 {esc(data_txt)}" if data_txt else "")
     )
     ult = ch.setdefault("ultimos_textos", {})
     ult[hc] = titulo_pt
     ult[f"lk_{hc}"] = link
-    rows_kb = [
-        [
-            {"text": "✨ Resumir", "callback_data": f"st:sum:{hc}"},
-            {"text": "📱 Post", "callback_data": f"st:post:{hc}"},
-            {"text": "🎙️ Podcast", "callback_data": f"st:pod:{hc}"},
-            {"text": "🎬 Reel", "callback_data": f"st:reel:{hc}"},
-        ],
-        [
-            {"text": "⭐ Salvar", "callback_data": f"fav:add:{hc}"},
-            {"text": "👍", "callback_data": f"fb:up:{hc}"},
-            {"text": "👎", "callback_data": f"fb:dn:{hc}"},
-            {"text": "🎧 Ouvir", "callback_data": f"tts:{hc}"},
-        ],
-    ]
     if re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)", link, re.I):
         ult[f"yt_{hc}"] = link
-        rows_kb.append([
-            {"text": "✂️ Cortes", "callback_data": f"st:cut:{hc}"},
-            {"text": "🎵 Áudio MP3", "callback_data": f"yt:aud:{hc}"},
-            {"text": "⏩ Vídeo 1.5x", "callback_data": f"yt:spd:{hc}"},
-        ])
     registrar_novidade_dia(ch, titulo_pt, site)
-    tg.send_message(chat_id, msg, reply_markup={"inline_keyboard": rows_kb}, disable_preview=False)
+    tg.send_message(chat_id, msg, reply_markup=card_kb_compacto(hc), disable_preview=False)
     try:
         from obot.mod_cerebro import avaliar_regras_item, memorizar_item
         memorizar_item(ch, "novidade", titulo_pt, f"{site} · {titulo_pt}", link)
@@ -448,7 +484,19 @@ def checar_vigias_chat(tg, chat_id: str, ch: dict[str, Any]) -> int:
             if hc and hc in env_hashes:
                 continue
             site = urllib.parse.urlsplit(url).netloc.replace("www.", "")
-            enviar_card_novidade(tg, chat_id, ch, titulo_pt, it["link"], site, it.get("data", ""), lang)
+            nota_s: int | None = None
+            if ch.get("filtro_sinal"):
+                from obot.mod_alpha import avaliar_nota_sinal
+                gostou = (ch.get("preferencias") or {}).get("gostou") or []
+                nota_s = avaliar_nota_sinal(titulo_pt, gostou, ignorar)
+                if nota_s < 7:
+                    # Baixo sinal: guarda silenciosamente pro resumo/Rádio do dia sem interromper!
+                    registrar_novidade_dia(ch, titulo_pt, site)
+                    env_urls.add(it["link"])
+                    if hc:
+                        env_hashes.add(hc)
+                    continue
+            enviar_card_novidade(tg, chat_id, ch, titulo_pt, it["link"], site, it.get("data", ""), lang, nota_sinal=nota_s)
             env_urls.add(it["link"])
             if hc:
                 env_hashes.add(hc)

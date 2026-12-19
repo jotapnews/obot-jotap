@@ -116,23 +116,24 @@ def extrair_pagina_completa(url: str) -> tuple[str, str, str]:
 
 
 def resumir_link_3_pontos(url: str, ch: dict[str, Any] | None = None) -> tuple[str, str]:
-    """Entra na página, traduz se necessário e resume em 3 pontos diretos. Devolve (html_msg, img_url)."""
+    """Entra na página, traduz se necessário e entrega resumo limpo de 5 a 6 linhas direto dentro do bot."""
     tit, txt, img = extrair_pagina_completa(url)
     if not txt:
-        return f"⚠️ Não consegui abrir <b>{esc(url)}</b> para resumir agora.", ""
+        return f"⚠️ Não consegui abrir <b>{esc(url)}</b> para ler agora.", ""
     tom = instrucao_tom(ch)
     resumo = ask_ai(
         f"Você é o assistente do obot.jotap. {tom}\n"
-        "Leia o conteúdo desta página (traduza para português do Brasil se estiver em outro idioma) e entregue:\n"
-        "• 3 pontos diretos com o que realmente importa (se for template/software/produto: diga o que vem, requisitos/plugins e se é grátis; se for notícia: fatos, números e impacto).\n"
-        "• 1 frase final: 'Vale a pena?' ou 'Ponto de atenção'.",
-        f"URL: {url}\nTítulo: {tit}\n\nConteúdo:\n{txt[:7000]}",
+        "Leia o conteúdo abaixo (traduza para português do Brasil se estiver em outro idioma) e escreva um resumo completo para o usuário ler SEM precisar sair do Telegram:\n"
+        "- Mínimo 4 e MÁXIMO 6 linhas curtas e diretas (sem enrolação).\n"
+        "- Se for template/software/ferramenta: o que vem incluído, requisitos/plugins e se é gratuito.\n"
+        "- Se for notícia/vídeo: o que aconteceu, números/datas importantes e o impacto prático.",
+        f"URL: {url}\nTítulo: {tit}\n\nConteúdo:\n{txt[:7500]}",
         fallback=txt[:500],
     )
     msg = (
-        f"✨ <b>Resumo · {esc(tit or url[:60])}</b>\n\n"
+        f"📖 <b>{esc(tit or url[:60])}</b>\n\n"
         f"{esc(resumo)}\n\n"
-        f'🔗 <a href="{esc(url)}">Abrir página original</a>'
+        f'🔗 <a href="{esc(url)}">Abrir no site original (opcional)</a>'
     )
     return msg, img
 

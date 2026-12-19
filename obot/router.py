@@ -10,6 +10,7 @@ from typing import Any
 from obot.ai_engine import ask_ai, ask_vision
 from obot.audio_engine import gerar_audio_tts, transcrever_e_resumir_audio
 from obot.config import ALL_MODULES, OWNER_ID, TMP_DIR, em_silencio, get_chat_cfg, now_brt
+from obot.mod_alpha import conselho_3_especialistas, detector_ponto_cego, gerar_alpha_radar
 from obot.mod_biblico import gerar_devocional
 from obot.mod_cerebro import (
     adicionar_diff,
@@ -39,6 +40,8 @@ from obot.mod_studio import (
 )
 from obot.mod_vigia import (
     buscar_recentes_sem_repetir,
+    card_kb_compacto,
+    card_kb_expandido,
     checar_vigias_chat,
     enviar_recentes_com_imagem,
     esc,
@@ -70,13 +73,10 @@ def build_dynamic_menu(state: dict[str, Any], chat_id: str) -> dict[str, Any]:
         rows.append(row1)
 
     row2 = []
-    if "sherlock" in mods:
-        row2.append({"text": "🕵️ Pente Fino", "callback_data": "act:sherlock"})
-    if "checar" in mods:
-        row2.append({"text": "📈 Radar", "callback_data": "act:radar"})
+    row2.append({"text": "🔥 Alpha Gringo", "callback_data": "act:alpha"})
+    row2.append({"text": "⚖️ Conselho", "callback_data": "act:conselho"})
     row2.append({"text": "🧠 Cérebro", "callback_data": "act:cerebro"})
-    if row2:
-        rows.append(row2)
+    rows.append(row2)
 
     row3 = []
     if "youtube" in mods:
@@ -108,6 +108,8 @@ def _config_menu_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     for k, label in ALL_MODULES.items():
         mark = "✅" if k in mods else "⬜"
         rows.append([{"text": f"{mark} {label}", "callback_data": f"cfg:mod:{k}"}])
+    sinal_on = bool(ch.get("filtro_sinal", False))
+    rows.append([{"text": f"🎯 Filtro de Sinal (nota ≥7): {'LIGADO' if sinal_on else 'DESLIGADO'}", "callback_data": "cfg:sinal"}])
     rows.append([{"text": f"🧠 Tom do grupo: {tom.upper()}", "callback_data": "cfg:tom"}])
     rows.append([{"text": f"📻 Rádio automática: {rad_txt}", "callback_data": "cfg:radio"}])
     rows.append([{"text": f"🌙 Silêncio 22h–07h: {'LIGADO' if sil_on else 'DESLIGADO'}", "callback_data": "cfg:sil"}])
@@ -642,6 +644,38 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
         tg.send_message(chat_id, cortes_youtube(resto.strip()))
         return
 
+    if cmd == "/alpha":
+        _send_temp(tg, chat_id, ch, "status", "🔥 Varrendo Hacker News, GitHub Trending, Product Hunt e Reddit gringo…", touch_menu=False)
+        resp = gerar_alpha_radar(resto.strip())
+        _clear_temp(tg, chat_id, ch, "status")
+        h = _save_last_text(ch, resp)
+        tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+        return
+
+    if cmd == "/conselho" or acao == "conselho":
+        arg_c = (resto if cmd == "/conselho" else texto).strip()
+        if not arg_c:
+            tg.send_message(chat_id, "⚖️ Use: <code>/conselho sua ideia, dúvida ou link</code>")
+            return
+        _send_temp(tg, chat_id, ch, "status", "⚖️ Reunindo o Conselho de 3 Especialistas…", touch_menu=False)
+        resp = conselho_3_especialistas(arg_c)
+        _clear_temp(tg, chat_id, ch, "status")
+        h = _save_last_text(ch, resp)
+        tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+        return
+
+    if cmd in ("/pontocego", "/ponto_cego"):
+        arg_b = resto.strip()
+        if not arg_b:
+            tg.send_message(chat_id, "🔎 Use: <code>/pontocego manchete ou link da notícia</code>")
+            return
+        _send_temp(tg, chat_id, ch, "status", "🔎 Cruzando fontes para detectar pontos cegos…", touch_menu=False)
+        resp = detector_ponto_cego(arg_b)
+        _clear_temp(tg, chat_id, ch, "status")
+        h = _save_last_text(ch, resp)
+        tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+        return
+
     if cmd == "/vigiar" or acao == "vigiar":
         alvo = (resto if cmd == "/vigiar" else texto).strip()
         _ativar_vigia(tg, chat_id, ch, alvo)
@@ -730,6 +764,15 @@ def _handle_callback(
         sil = ch.setdefault("silencio", {"ativo": True, "inicio": 22, "fim": 7})
         sil["ativo"] = not bool(sil.get("ativo", True))
         tg.answer_callback(cb_id, "🌙 Silêncio atualizado!")
+        txt, kb = _config_menu_ui(ch)
+        if msg_id and hasattr(tg, "edit_message"):
+            tg.edit_message(chat_id, msg_id, txt, reply_markup=kb)
+        else:
+            tg.send_message(chat_id, txt, reply_markup=kb)
+        return
+    if data == "cfg:sinal":
+        ch["filtro_sinal"] = not bool(ch.get("filtro_sinal", False))
+        tg.answer_callback(cb_id, "🎯 Filtro de Sinal LIGADO (só nota ≥7)!" if ch["filtro_sinal"] else "🎯 Filtro de Sinal DESLIGADO")
         txt, kb = _config_menu_ui(ch)
         if msg_id and hasattr(tg, "edit_message"):
             tg.edit_message(chat_id, msg_id, txt, reply_markup=kb)
@@ -863,6 +906,14 @@ def _handle_callback(
         return
     if data.startswith("act:"):
         op = data.split(":", 1)[1]
+        if op == "alpha":
+            tg.answer_callback(cb_id, "🔥 Buscando Alpha Radar Gringo…")
+            _send_temp(tg, chat_id, ch, "status", "🔥 Varrendo Hacker News, GitHub Trending, Product Hunt e Reddit gringo…", touch_menu=False)
+            resp = gerar_alpha_radar()
+            _clear_temp(tg, chat_id, ch, "status")
+            h = _save_last_text(ch, resp)
+            tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+            return
         if op == "radio":
             tg.answer_callback(cb_id, "📻 Preparando Rádio obot.jotap…")
             _enviar_radio_diario(tg, chat_id, ch)
@@ -884,9 +935,40 @@ def _handle_callback(
             "radar": "📈 Qual assunto você quer no Radar das últimas 24h? (ex.: Premiere, Corinthians, IA)",
             "cerebro": "🧠 O que você quer procurar no seu Segundo Cérebro? (vídeos, PDFs, links, prints salvos)",
             "podcast": "🎙️ Mande um link, assunto ou texto para gerar o Podcast com 2 apresentadores (ou mande /podcast vazio para resumir o dia).",
+            "conselho": "⚖️ Mande qualquer ideia, dúvida, ferramenta ou link para o Conselho de 3 Especialistas debater e dar o veredito:",
         }
         _send_temp(tg, chat_id, ch, "prompt", perguntas.get(op, "Mande sua mensagem:"), reply_markup={"force_reply": True})
         return
+    if data.startswith("card:"):
+        _, modo_c, hc = data.split(":", 2)
+        ult = ch.get("ultimos_textos") or {}
+        is_yt = bool(ult.get(f"yt_{hc}"))
+        kb_novo = card_kb_expandido(hc, is_yt=is_yt) if modo_c == "more" else card_kb_compacto(hc)
+        tg.answer_callback(cb_id)
+        if msg_id and hasattr(tg, "edit_reply_markup"):
+            tg.edit_reply_markup(chat_id, msg_id, kb_novo)
+        return
+    if data.startswith("al:"):
+        _, acao_al, hc = data.split(":", 2)
+        ult = ch.get("ultimos_textos") or {}
+        tit = ult.get(hc, "")
+        lk = ult.get(f"lk_{hc}") or ult.get(f"yt_{hc}") or ""
+        alvo_al = lk or tit
+        if not alvo_al:
+            tg.answer_callback(cb_id, "Item expirado.")
+            return
+        if acao_al == "blind":
+            tg.answer_callback(cb_id, "🔎 Cruzando outras fontes…")
+            resp = detector_ponto_cego(tit or lk)
+            h_b = _save_last_text(ch, resp)
+            tg.send_message(chat_id, resp, reply_markup=_audio_btn(h_b))
+            return
+        if acao_al == "counc":
+            tg.answer_callback(cb_id, "⚖️ Reunindo 3 especialistas…")
+            resp = conselho_3_especialistas(alvo_al)
+            h_c = _save_last_text(ch, resp)
+            tg.send_message(chat_id, resp, reply_markup=_audio_btn(h_c))
+            return
     if data == "fav:list":
         tg.answer_callback(cb_id)
         tg.send_message(chat_id, listar_favoritos(ch))
