@@ -142,11 +142,29 @@ def _compativel_windows(titulo: str) -> bool:
 
 
 def _md_para_html_simples(txt: str) -> str:
-    """Converte **negrito** do Markdown em <b>negrito</b> HTML limpo, sem asteriscos soltos."""
-    s = esc(txt)
+    """Converte Markdown/tabelas/<br> da IA em HTML limpo 100% aceito pelo Telegram (sem **, <br>, | ou ###)."""
+    raw = re.sub(r"<br\s*/?>", "\n", txt or "", flags=re.I)
+    # Remove linhas separadoras de tabela Markdown (|---|---|)
+    linhas_limpas: list[str] = []
+    for ln in raw.splitlines():
+        st = ln.strip()
+        if re.fullmatch(r"[\|\-\s:]+", st) and "-" in st:
+            continue
+        if st.startswith("|") and st.endswith("|"):
+            cols = [c.strip() for c in st.strip("|").split("|") if c.strip()]
+            ln = " · ".join(cols)
+        linhas_limpas.append(ln)
+    s = esc("\n".join(linhas_limpas))
+    # Remove blocos ```lang ... ```
+    s = re.sub(r"```[a-zA-Z0-9_-]*\n?(.*?)```", lambda m: f"<code>{m.group(1).strip()}</code>", s, flags=re.S)
+    # Títulos ### -> negrito
+    s = re.sub(r"(?m)^#{1,6}\s+(.+)$", r"<b>\1</b>", s)
+    # **negrito** e *itálico*
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
-    s = re.sub(r"(?<!\*)\*([^*\n]{2,80})\*(?!\*)", r"<b>\1</b>", s)
-    return s
+    s = re.sub(r"(?<!\*)\*([^*\n]{2,100})\*(?!\*)", r"<i>\1</i>", s)
+    s = re.sub(r"`([^`\n]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\n{3,}", "\n\n", s)
+    return s.strip()
 
 
 def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> str:
@@ -197,7 +215,8 @@ def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> 
         "REGRAS OBRIGATÓRIAS:\n"
         "1) Escolha SOMENTE projetos que funcionem no WINDOWS (apps Windows, multiplataforma Python/Node/Rust/Go/Electron/Web). Descarte qualquer coisa só de Mac/iOS/Linux.\n"
         "2) PRIORIZE programas reais que podem ser instalados localmente no PC SEM gastar tokens pagos e projetos recém-criados com forte crescimento de estrelas.\n"
-        "3) Selecione os 5 MELHORES da lista abaixo e entregue em português do Brasil claro e prático (sem asteriscos soltos):\n"
+        "3) Selecione os 5 MELHORES da lista abaixo e entregue em português do Brasil claro e prático.\n"
+        "4) NUNCA use tabelas (|), NUNCA use <br>, NUNCA use ### nem blocos ``` — escreva apenas texto limpo em blocos separados por linha em branco:\n\n"
         "🔥 Nome do Projeto (Fonte · Estrelas/Crescimento exato)\n"
         "🪟 Windows / Local sem tokens? [Sim, roda no Windows sem tokens / Híbrido / Web]\n"
         "📦 O que faz de verdade: [2 frases simples e concretas explicando pra que serve na prática].\n"
@@ -253,7 +272,7 @@ def conselho_3_especialistas(assunto_ou_url: str) -> str:
         ctx,
         fallback="Não consegui reunir o Conselho agora. Tente novamente em instantes.",
     )
-    return f"⚖️ <b>CONSELHO DE 3 ESPECIALISTAS</b>\n<i>{esc(tit)}</i>\n\n{esc(resp)}"
+    return f"⚖️ <b>CONSELHO DE 3 ESPECIALISTAS</b>\n<i>{esc(tit)}</i>\n\n{_md_para_html_simples(resp)}"
 
 
 # ==================== 3. DETECTOR DE PONTO CEGO (GROUND NEWS) ====================
@@ -287,7 +306,7 @@ def detector_ponto_cego(titulo_ou_url: str) -> str:
         fallback=lista,
     )
     links = "\n".join(f'• <a href="{esc(f["link"])}">{esc(f["titulo"][:80])}</a>' for f in fontes[:4])
-    return f"🔎 <b>DETECTOR DE PONTO CEGO ({len(fontes)} fontes)</b>\n\n{esc(analise)}\n\n📰 <b>Fontes cruzadas:</b>\n{links}"
+    return f"🔎 <b>DETECTOR DE PONTO CEGO ({len(fontes)} fontes)</b>\n\n{_md_para_html_simples(analise)}\n\n📰 <b>Fontes cruzadas:</b>\n{links}"
 
 
 # ==================== 4. FILTRO DE SINAL (NOTA 0-10) ====================
