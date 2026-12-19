@@ -1,5 +1,5 @@
 {
-  "last_update_id": 831740447,
+  "last_update_id": 831740449,
   "chats": {
     "551453458": {
       "autorizado": true,
@@ -498,7 +498,9 @@
           "apresentacao",
           "slides",
           "neoenergia",
-          "anuncia"
+          "anuncia",
+          "prefeito",
+          "veiga"
         ]
       },
       "biblico": {
@@ -625,6 +627,6 @@
     ]
   },
   "menu_ids": {
-    "551453458": 306
+    "551453458": 321
   }
 }
