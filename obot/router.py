@@ -645,8 +645,8 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
         return
 
     if cmd == "/alpha":
-        _send_temp(tg, chat_id, ch, "status", "🔥 Varrendo Hacker News, GitHub Trending, Product Hunt e Reddit gringo…", touch_menu=False)
-        resp = gerar_alpha_radar(resto.strip())
+        _send_temp(tg, chat_id, ch, "status", "🔥 Varrendo GitHub Trending, projetos novos explodindo, HN, Product Hunt e Reddit…", touch_menu=False)
+        resp = gerar_alpha_radar(resto.strip(), state=state)
         _clear_temp(tg, chat_id, ch, "status")
         h = _save_last_text(ch, resp)
         tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
@@ -908,8 +908,8 @@ def _handle_callback(
         op = data.split(":", 1)[1]
         if op == "alpha":
             tg.answer_callback(cb_id, "🔥 Buscando Alpha Radar Gringo…")
-            _send_temp(tg, chat_id, ch, "status", "🔥 Varrendo Hacker News, GitHub Trending, Product Hunt e Reddit gringo…", touch_menu=False)
-            resp = gerar_alpha_radar()
+            _send_temp(tg, chat_id, ch, "status", "🔥 Varrendo GitHub Trending, projetos novos explodindo, HN, Product Hunt e Reddit…", touch_menu=False)
+            resp = gerar_alpha_radar(state=state)
             _clear_temp(tg, chat_id, ch, "status")
             h = _save_last_text(ch, resp)
             tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))

@@ -40,24 +40,63 @@ def _coletar_hn(limit: int = 5) -> list[dict[str, str]]:
     return out
 
 
-def _coletar_github_trending(limit: int = 5) -> list[dict[str, str]]:
+def _coletar_github_trending(limit: int = 8) -> list[dict[str, str]]:
+    """Coleta repositórios em alta HOJE no GitHub Trending com estrelas totais e estrelas ganhas hoje."""
     out: list[dict[str, str]] = []
     try:
         raw = fetch_text("https://github.com/trending?since=daily", timeout=15)
         for bloco in re.findall(r"<article\b[^>]*class=[\"'][^\"']*Box-row[^\"']*[\"'][^>]*>(.*?)</article>", raw, re.S | re.I)[:limit]:
             m_repo = re.search(r'<h2[^>]*>.*?href="(/[^"]+)"', bloco, re.S | re.I)
             m_desc = re.search(r"<p[^>]*>(.*?)</p>", bloco, re.S | re.I)
+            m_hoje = re.search(r"([\d,\.]+)\s+stars?\s+today", bloco, re.I)
+            m_tot = re.search(r'href="/[^"]+/stargazers"[^>]*>.*?([\d,\.]+)\s*</a>', bloco, re.S | re.I)
             if m_repo:
                 repo = m_repo.group(1).strip("/")
-                desc = clean_html(m_desc.group(1))[:120] if m_desc else ""
+                desc = clean_html(m_desc.group(1))[:160] if m_desc else ""
+                hoje = int(re.sub(r"[^\d]", "", m_hoje.group(1))) if m_hoje else 0
+                tot = int(re.sub(r"[^\d]", "", m_tot.group(1))) if m_tot else 0
+                score = f"⭐ {tot:,} (+{hoje:,} hoje)" if hoje else (f"⭐ {tot:,}" if tot else "🔥 em alta hoje")
                 out.append({
                     "fonte": "GitHub Trending",
+                    "repo": repo,
                     "titulo": f"{repo}: {desc}" if desc else repo,
                     "link": f"https://github.com/{repo}",
-                    "score": "🔥 em alta hoje",
+                    "score": score,
+                    "stars": str(tot),
+                    "stars_today": str(hoje),
                 })
     except Exception as exc:
         logger.info("GitHub Trending falhou: %s", exc)
+    return out
+
+
+def _coletar_github_novos_explodindo(limit: int = 8) -> list[dict[str, str]]:
+    """Usa a API pública gratuita do GitHub para achar projetos RECÉM-CRIADOS (últimos 14 dias) explodindo em estrelas."""
+    from datetime import timedelta
+    from obot.config import now_brt
+    out: list[dict[str, str]] = []
+    try:
+        desde = (now_brt() - timedelta(days=14)).strftime("%Y-%m-%d")
+        url = f"https://api.github.com/search/repositories?q=created:>{desde}+stars:>80&sort=stars&order=desc&per_page={limit}"
+        r = requests.get(url, headers={"User-Agent": "obot-jotap/1.0", "Accept": "application/vnd.github+json"}, timeout=12)
+        if r.status_code == 200:
+            for it in (r.json().get("items") or [])[:limit]:
+                repo = it.get("full_name", "")
+                desc = (it.get("description") or "")[:160]
+                stars = int(it.get("stargazers_count") or 0)
+                criado = (it.get("created_at") or "")[:10]
+                lang = it.get("language") or ""
+                out.append({
+                    "fonte": "GitHub Novos 🔥",
+                    "repo": repo,
+                    "titulo": f"{repo}: {desc}" if desc else repo,
+                    "link": it.get("html_url") or f"https://github.com/{repo}",
+                    "score": f"🚀 {stars:,} estrelas (criado {criado}" + (f" · {lang}" if lang else "") + ")",
+                    "stars": str(stars),
+                    "stars_today": "0",
+                })
+    except Exception as exc:
+        logger.info("GitHub novos falhou: %s", exc)
     return out
 
 
@@ -91,9 +130,35 @@ def _coletar_reddit_gringo(limit: int = 4) -> list[dict[str, str]]:
     return out
 
 
-def gerar_alpha_radar(filtro: str = "") -> str:
-    """Coleta tendências gringas de primeira mão (HN, GitHub Trending, Product Hunt, Reddit) e traduz/curadoria em PT-BR."""
-    itens = _coletar_hn(5) + _coletar_github_trending(5) + _coletar_product_hunt(4) + _coletar_reddit_gringo(4)
+def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> str:
+    """Coleta projetos GitHub em explosão (Trending hoje + recém-criados + histórico de salto de estrelas),
+    Hacker News, Product Hunt e Reddit, explicando em português o que de fato fazem e se rodam local no PC sem gastar tokens."""
+    gh_trend = _coletar_github_trending(7)
+    gh_novos = _coletar_github_novos_explodindo(7)
+    outros = _coletar_hn(4) + _coletar_product_hunt(3) + _coletar_reddit_gringo(3)
+
+    # Deduplica por link e calcula salto de crescimento em relação ao histórico salvo no state
+    hist = state.setdefault("alpha_hist", {}) if state is not None else {}
+    itens: list[dict[str, str]] = []
+    vistos: set[str] = set()
+    for x in gh_trend + gh_novos + outros:
+        lk = x.get("link", "")
+        if not lk or lk in vistos:
+            continue
+        vistos.add(lk)
+        repo = x.get("repo", "")
+        stars_now = int(x.get("stars") or 0)
+        if repo and stars_now > 0:
+            ant = int(hist.get(repo) or 0)
+            if ant > 0 and stars_now > ant:
+                salto = stars_now - ant
+                x["score"] = f"{x['score']} · 📈 salto +{salto} ({ant}→{stars_now})"
+            hist[repo] = stars_now
+        itens.append(x)
+    if state is not None and len(hist) > 200:
+        for k in list(hist)[:-200]:
+            hist.pop(k, None)
+
     if not itens:
         return "🔥 <b>Alpha Radar Gringo</b>\nNão consegui consultar as fontes gringas agora. Tente novamente em instantes."
     if filtro:
@@ -102,20 +167,22 @@ def gerar_alpha_radar(filtro: str = "") -> str:
         if filtrados:
             itens = filtrados
 
-    lista_bruta = "\n".join(f"- [{x['fonte']} | {x['score']}] {x['titulo']} ({x['link']})" for x in itens[:16])
+    lista_bruta = "\n".join(f"- [{x['fonte']} | {x['score']}] {x['titulo']} ({x['link']})" for x in itens[:18])
     curadoria = ask_ai(
-        "Você é um caçador de tendências globais (Alpha Radar). "
-        "Analise os itens gringos que estão explodindo HOJE no Hacker News, GitHub Trending, Product Hunt e Reddit, "
-        "selecione os 5 MAIS INTERESSANTES (ferramentas grátis, IA, vídeo/edição, open-source, tech) e apresente em português do Brasil:\n"
+        "Você é o curador do ALPHA RADAR GRINGO (caçador de projetos open-source e ferramentas que estão explodindo antes de virar notícia no Brasil). "
+        "PRIORIZE projetos reais do GitHub que podem ser instalados localmente no PC SEM gastar tokens pagos (apps desktop, IA local, edição de vídeo/áudio, automação, produtividade) e projetos recém-criados com forte aceleração de estrelas.\n"
+        "Escolha os 5 MELHORES da lista abaixo e entregue em português do Brasil claro e prático:\n"
         "Para cada um dos 5:\n"
-        "🔥 Nome/Projeto (Fonte) — 1 frase explicando o que faz e por que está bombando lá fora antes de chegar no Brasil.\n"
-        "Seja super direto, sem enrolação.",
-        f"Filtro do usuário: {filtro or 'geral (tech/IA/vídeo/open-source)'}\n\nItens coletados:\n{lista_bruta}",
-        fallback="\n".join(f"• [{x['fonte']}] {x['titulo']}" for x in itens[:5]),
+        "🔥 Nome do Projeto (Fonte · Estrelas/Crescimento exato da lista)\n"
+        "💻 Local no PC sem tokens? [Sim (local/grátis) / Híbrido / Web]\n"
+        "📦 O que faz de verdade: [2 frases simples e concretas explicando pra que serve na prática, sem jargão vazio].\n"
+        "Não invente números nem projetos fora da lista.",
+        f"Filtro do usuário: {filtro or 'programas úteis para instalar no PC sem gastar tokens + projetos recentes explodindo no GitHub'}\n\nItens coletados:\n{lista_bruta}",
+        fallback="\n".join(f"• [{x['fonte']} | {x['score']}] {x['titulo']}" for x in itens[:5]),
     )
-    links = "\n".join(f'• <a href="{esc(x["link"])}">{esc(x["titulo"][:75])}</a> <i>({esc(x["fonte"])})</i>' for x in itens[:6])
-    cab = f"🔥 <b>ALPHA RADAR GRINGO</b>" + (f" · <i>{esc(filtro)}</i>" if filtro else "")
-    return f"{cab}\n<i>(Antes de virar notícia no Brasil)</i>\n\n{esc(curadoria)}\n\n🔗 <b>Links diretos:</b>\n{links}"
+    links = "\n".join(f'• <a href="{esc(x["link"])}">{esc(x["titulo"][:75])}</a> <i>({esc(x["score"])})</i>' for x in itens[:7])
+    cab = f"🔥 <b>ALPHA RADAR GRINGO · GitHub & Tech</b>" + (f" · <i>{esc(filtro)}</i>" if filtro else "")
+    return f"{cab}\n<i>(Projetos reais explodindo lá fora · foco em PC local sem gastar tokens)</i>\n\n{esc(curadoria)}\n\n🔗 <b>Links diretos:</b>\n{links}"
 
 
 # ==================== 2. CONSELHO DE 3 ESPECIALISTAS (LLM COUNCIL) ====================
