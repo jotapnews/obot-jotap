@@ -180,12 +180,33 @@ def _vigias_list_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
     return "\n".join(linhas), {"inline_keyboard": rows}
 
 
+def _clear_temp(tg, chat_id: str, ch: dict[str, Any], *slots: str) -> None:
+    """Apaga mensagens temporárias anteriores (prompts, listas, status, config) para manter o chat limpo."""
+    ui = ch.setdefault("ui_msg_ids", {})
+    for s in slots:
+        mid = ui.pop(s, None)
+        if mid and hasattr(tg, "delete_message"):
+            try:
+                tg.delete_message(chat_id, int(mid))
+            except Exception:
+                pass
+
+
+def _send_temp(tg, chat_id: str, ch: dict[str, Any], slot: str, text: str, **kw) -> dict[str, Any]:
+    """Apaga a versão anterior daquele slot e envia a nova (renovando no lugar certo sem acumular)."""
+    _clear_temp(tg, chat_id, ch, slot)
+    res = tg.send_message(chat_id, text, **kw)
+    if res and res.get("ok") and (res.get("result") or {}).get("message_id"):
+        ch.setdefault("ui_msg_ids", {})[slot] = res["result"]["message_id"]
+    return res
+
+
 def _send_vigias_list(tg, chat_id: str, ch: dict[str, Any], edit_msg_id: int | None = None) -> None:
     txt, kb = _vigias_list_ui(ch)
     if edit_msg_id and hasattr(tg, "edit_message"):
         tg.edit_message(chat_id, edit_msg_id, txt, reply_markup=kb)
     else:
-        tg.send_message(chat_id, txt, reply_markup=kb)
+        _send_temp(tg, chat_id, ch, "vigias", txt, reply_markup=kb)
 
 
 def _ativar_vigia(tg, chat_id: str, ch: dict[str, Any], alvo_raw: str) -> None:
@@ -285,8 +306,11 @@ def _oferecer_opcoes_conteudo(tg, chat_id: str, ch: dict[str, Any], titulo: str,
             {"text": "🎵 Áudio MP3", "callback_data": f"yt:aud:{h}"},
             {"text": "⏩ Vídeo 1.5x", "callback_data": f"yt:spd:{h}"},
         ])
-    tg.send_message(
+    _send_temp(
+        tg,
         chat_id,
+        ch,
+        "opcoes",
         f"📥 <b>Recebi:</b> {esc(titulo[:120])}\n"
         f"<i>({len(texto)} caracteres prontos para análise)</i>\n\n"
         "O que você quer que eu faça agora? 👇\n"
@@ -430,6 +454,8 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
     raw_cmd, _, resto = texto.partition(" ")
     cmd = raw_cmd.split("@")[0].lower() if raw_cmd.startswith("/") else ""
     acao = ch.get("aguardando", {}).pop(str(uid), None)
+    if acao:
+        _clear_temp(tg, chat_id, ch, "prompt", "status")
 
     # Reply Inteligente: responder por cima de qualquer mensagem do bot para perguntar/explicar
     rep = msg.get("reply_to_message")
@@ -448,7 +474,7 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
 
     if cmd in ("/start", "/ativar", "/config", "/menu"):
         txt, kb = _config_menu_ui(ch)
-        tg.send_message(chat_id, txt, reply_markup=kb)
+        _send_temp(tg, chat_id, ch, "config", txt, reply_markup=kb)
         return
 
     if cmd == "/painel" and uid == OWNER_ID:
@@ -672,8 +698,9 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
 
     # Link solto (notícia, site ou vídeo do YouTube) -> lê o conteúdo e pergunta o que fazer!
     if not cmd and not acao and re.match(r"^https?://\S+$", texto, re.I):
-        tg.send_message(chat_id, "🔗 Recebi o link! Lendo o conteúdo para você escolher o que fazer…", touch_menu=False)
+        _send_temp(tg, chat_id, ch, "status", "🔗 Recebi o link! Lendo o conteúdo…", touch_menu=False)
         tit_l, txt_l, _ = extrair_pagina_completa(texto)
+        _clear_temp(tg, chat_id, ch, "status")
         _oferecer_opcoes_conteudo(tg, chat_id, ch, tit_l or texto[:80], txt_l or texto, link=texto, origem="link")
         return
 
@@ -697,7 +724,7 @@ def _handle_callback(
     if data == "cfg:menu":
         tg.answer_callback(cb_id)
         txt, kb = _config_menu_ui(ch)
-        tg.send_message(chat_id, txt, reply_markup=kb)
+        _send_temp(tg, chat_id, ch, "config", txt, reply_markup=kb)
         return
     if data == "cfg:sil":
         sil = ch.setdefault("silencio", {"ativo": True, "inicio": 22, "fim": 7})
@@ -858,7 +885,7 @@ def _handle_callback(
             "cerebro": "🧠 O que você quer procurar no seu Segundo Cérebro? (vídeos, PDFs, links, prints salvos)",
             "podcast": "🎙️ Mande um link, assunto ou texto para gerar o Podcast com 2 apresentadores (ou mande /podcast vazio para resumir o dia).",
         }
-        tg.send_message(chat_id, perguntas.get(op, "Mande sua mensagem:"), reply_markup={"force_reply": True})
+        _send_temp(tg, chat_id, ch, "prompt", perguntas.get(op, "Mande sua mensagem:"), reply_markup={"force_reply": True})
         return
     if data == "fav:list":
         tg.answer_callback(cb_id)
