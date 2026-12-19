@@ -38,6 +38,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           META_TOKEN: ${{ secrets.META_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python main.py --listen 480
 
       - name: Salvar estado

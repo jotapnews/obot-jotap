@@ -12,6 +12,7 @@ from obot.audio_engine import gerar_audio_tts, transcrever_e_resumir_audio
 from obot.config import ALL_MODULES, OWNER_ID, TMP_DIR, em_silencio, get_chat_cfg, now_brt
 from obot.mod_alpha import cacar_novidade_opensource, conselho_3_especialistas, detector_ponto_cego, gerar_alpha_radar
 from obot.mod_biblico import gerar_devocional
+from obot.mod_padroes import buscar_padroes_mundial, enviar_busca_padroes_com_foto, enviar_padroes_com_foto, varrer_padroes
 from obot.mod_cerebro import (
     adicionar_diff,
     adicionar_regra,
@@ -87,6 +88,12 @@ def build_dynamic_menu(state: dict[str, Any], chat_id: str) -> dict[str, Any]:
         row3.append({"text": "📖 Bíblico", "callback_data": "act:biblico"})
     rows.append(row3)
 
+    if "padroes" in mods:
+        rows.append([
+            {"text": "👁️ Radar Padrões", "callback_data": "act:padroes"},
+            {"text": "🔍 Buscar Padrões", "callback_data": "act:padroes_busca"},
+        ])
+
     pausado = bool(ch.get("pausado"))
     btn_pausa = {"text": "▶️ Retomar", "callback_data": "vg:pause:all"} if pausado else {"text": "⏸ Pausar", "callback_data": "vg:pause:all"}
     rows.append([
@@ -110,7 +117,10 @@ def _config_menu_ui(ch: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         rows.append([{"text": f"{mark} {label}", "callback_data": f"cfg:mod:{k}"}])
     sinal_on = bool(ch.get("filtro_sinal", False))
     cac_on = bool(ch.get("cacador_gh_1h", True))
+    pad_auto_on = bool(ch.get("padroes_auto", True))
     rows.append([{"text": f"🔎 Caçador GitHub (1h): {'LIGADO' if cac_on else 'DESLIGADO'}", "callback_data": "cfg:cacador"}])
+    if "padroes" in mods:
+        rows.append([{"text": f"👁️ Alerta Padrões (2h): {'LIGADO' if pad_auto_on else 'DESLIGADO'}", "callback_data": "cfg:padroes_auto"}])
     rows.append([{"text": f"🎯 Filtro de Sinal (nota ≥7): {'LIGADO' if sinal_on else 'DESLIGADO'}", "callback_data": "cfg:sinal"}])
     rows.append([{"text": f"🧠 Tom do grupo: {tom.upper()}", "callback_data": "cfg:tom"}])
     rows.append([{"text": f"📻 Rádio automática: {rad_txt}", "callback_data": "cfg:radio"}])
@@ -651,7 +661,7 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
         resp = cacar_novidade_opensource(state=state, filtro=resto.strip(), qtd=3)
         _clear_temp(tg, chat_id, ch, "status")
         if not resp:
-            tg.send_message(chat_id, "🔎 Já mostrei todas as novidades inéditas do GitHub desta rodada! Volto a avisar assim que surgir algo novo.")
+            tg.send_message(chat_id, "⚠️ Instabilidade momentânea ao consultar o GitHub agora. Tente novamente em alguns segundos!")
             return
         h = _save_last_text(ch, resp)
         tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
@@ -663,6 +673,22 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
         _clear_temp(tg, chat_id, ch, "status")
         h = _save_last_text(ch, resp)
         tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+        return
+
+    if cmd in ("/padroes", "/padrões", "/conspiracional") or acao == "padroes_busca":
+        mods_at = set(ch.get("modules") or [])
+        if "padroes" not in mods_at:
+            kb_on = {"inline_keyboard": [[{"text": "✅ Ativar Padrões & Fontes", "callback_data": "cfg:mod:padroes"}]]}
+            tg.send_message(chat_id, "👁️ O módulo <b>Padrões & Fontes</b> está <b>DESLIGADO</b> neste chat.\nToque abaixo ou vá em ⚙️ Config para ativar:", reply_markup=kb_on)
+            return
+        termo_p = (resto if cmd in ("/padroes", "/padrões", "/conspiracional") else texto).strip()
+        if termo_p:
+            _send_temp(tg, chat_id, ch, "status", f"👁️ Buscando '{termo_p}' no Google News Mundial (PT+EN) e Acervo (Archive.org + Open Library)…", touch_menu=False)
+            enviar_busca_padroes_com_foto(tg, chat_id, ch, termo_p, state=state, qtd=5)
+        else:
+            _send_temp(tg, chat_id, ch, "status", "👁️ Varrendo fontes oficiais, internacionais, nacionais, 745 RSS BR e fóruns…", touch_menu=False)
+            enviar_padroes_com_foto(tg, chat_id, ch, state=state, qtd=5)
+        _clear_temp(tg, chat_id, ch, "status")
         return
 
     if cmd == "/conselho" or acao == "conselho":
@@ -786,6 +812,15 @@ def _handle_callback(
     if data == "cfg:cacador":
         ch["cacador_gh_1h"] = not bool(ch.get("cacador_gh_1h", True))
         tg.answer_callback(cb_id, "🔎 Caçador GitHub (1h) LIGADO!" if ch["cacador_gh_1h"] else "🔎 Caçador GitHub (1h) DESLIGADO")
+        txt, kb = _config_menu_ui(ch)
+        if msg_id and hasattr(tg, "edit_message"):
+            tg.edit_message(chat_id, msg_id, txt, reply_markup=kb)
+        else:
+            tg.send_message(chat_id, txt, reply_markup=kb)
+        return
+    if data == "cfg:padroes_auto":
+        ch["padroes_auto"] = not bool(ch.get("padroes_auto", True))
+        tg.answer_callback(cb_id, "👁️ Alerta Padrões (2h) LIGADO!" if ch["padroes_auto"] else "👁️ Alerta Padrões (2h) DESLIGADO")
         txt, kb = _config_menu_ui(ch)
         if msg_id and hasattr(tg, "edit_message"):
             tg.edit_message(chat_id, msg_id, txt, reply_markup=kb)
@@ -934,7 +969,7 @@ def _handle_callback(
             resp = cacar_novidade_opensource(state=state, qtd=3)
             _clear_temp(tg, chat_id, ch, "status")
             if not resp:
-                tg.send_message(chat_id, "🔎 Você já viu todas as novidades inéditas do GitHub desta rodada! Assim que aparecer algo novo, eu trago aqui.")
+                tg.send_message(chat_id, "⚠️ Instabilidade momentânea ao consultar o GitHub agora. Toque novamente em alguns segundos!")
                 return
             h = _save_last_text(ch, resp)
             tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
@@ -946,6 +981,15 @@ def _handle_callback(
             _clear_temp(tg, chat_id, ch, "status")
             h = _save_last_text(ch, resp)
             tg.send_message(chat_id, resp, reply_markup=_audio_btn(h))
+            return
+        if op == "padroes":
+            if "padroes" not in set(ch.get("modules") or []):
+                tg.answer_callback(cb_id, "👁️ Padrões está desligado em ⚙️ Config.")
+                return
+            tg.answer_callback(cb_id, "👁️ Varrendo Padrões & Fontes…")
+            _send_temp(tg, chat_id, ch, "status", "👁️ Varrendo fontes oficiais, internacionais, nacionais, 745 RSS BR e fóruns…", touch_menu=False)
+            enviar_padroes_com_foto(tg, chat_id, ch, state=state, qtd=5)
+            _clear_temp(tg, chat_id, ch, "status")
             return
         if op == "radio":
             tg.answer_callback(cb_id, "📻 Preparando Rádio obot.jotap…")
@@ -969,6 +1013,7 @@ def _handle_callback(
             "cerebro": "🧠 O que você quer procurar no seu Segundo Cérebro? (vídeos, PDFs, links, prints salvos)",
             "podcast": "🎙️ Mande um link, assunto ou texto para gerar o Podcast com 2 apresentadores (ou mande /podcast vazio para resumir o dia).",
             "conselho": "⚖️ Mande qualquer ideia, dúvida, ferramenta ou link para o Conselho de 3 Especialistas debater e dar o veredito:",
+            "padroes_busca": "👁️ Qual tema/termo você quer pesquisar na Busca Mundial (PT+EN) + Acervo (Archive.org / Open Library)? (ex.: identidade digital, MK Ultra, Agenda 2030)",
         }
         _send_temp(tg, chat_id, ch, "prompt", perguntas.get(op, "Mande sua mensagem:"), reply_markup={"force_reply": True})
         return
@@ -1220,6 +1265,15 @@ def run_periodic_checks(tg, state: dict[str, Any]) -> int:
                 h_gh = _save_last_text(ch, resp_gh)
                 tg.send_message(cid, resp_gh, reply_markup=_audio_btn(h_gh))
                 total += 1
+        # Radar Padrões & Fontes automático (a cada 2h, SOMENTE se o módulo 'padroes' e 'padroes_auto' estiverem ligados)
+        if (
+            "padroes" in (ch.get("modules") or [])
+            and ch.get("padroes_auto", True)
+            and agora.hour % 2 == 0
+            and ch.get("ultimo_padroes_auto") != chave_hora
+        ):
+            ch["ultimo_padroes_auto"] = chave_hora
+            total += enviar_padroes_com_foto(tg, cid, ch, state=state, qtd=2, apenas_vermelho=True)
         # Rádio Áudio automática no horário escolhido em ⚙️ Config
         horas_rad = ch.get("radio_horas") or []
         if agora.hour in horas_rad and ch.get("ultima_radio_auto") != chave_hora:

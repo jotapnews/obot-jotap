@@ -38,6 +38,7 @@ ALL_MODULES: dict[str, str] = {
     "youtube": "🎥 YouTube & Áudios (resumo/transcrição)",
     "checar": "🛡️ Checador de Boatos & Notícias",
     "biblico": "📖 Prof. Bíblico (estudos e devocionais)",
+    "padroes": "👁️ Padrões & Fontes (Radar + Busca Mundial)",
 }
 
 ESTILOS: list[str] = ["direto", "explicativo", "jornalistico"]

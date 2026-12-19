@@ -163,6 +163,168 @@ class TestObotJotap(unittest.TestCase):
         self.assertIn("Regra autônoma criada", res_r)
         self.assertEqual(len(ch["regras"]), 1)
 
+    def test_alpha_e_cacador_nao_param_e_nao_repetem(self) -> None:
+        from unittest.mock import patch
+        from obot import mod_alpha
+
+        tier1_repo = {
+            "fonte": "Bombou hoje",
+            "repo": "org/ja-visto",
+            "titulo": "org/ja-visto: App já visto antes",
+            "link": "https://github.com/org/ja-visto",
+            "score": "⭐ 1,200",
+            "stars": "1200",
+            "stars_today": "100",
+        }
+        # Simula 2 rodadas diferentes da busca profunda paginada no GitHub
+        lotes_api = [
+            [
+                {
+                    "fonte": "Garimpo · Vídeo & FFmpeg",
+                    "repo": f"dev/video-tool-{i}",
+                    "titulo": f"dev/video-tool-{i}: Editor de vídeo local para Windows",
+                    "link": f"https://github.com/dev/video-tool-{i}",
+                    "score": f"💎 {500 + i}",
+                    "stars": str(500 + i),
+                    "stars_today": "0",
+                }
+                for i in range(1, 9)
+            ],
+            [
+                {
+                    "fonte": "Garimpo · IA Local & Ollama",
+                    "repo": f"dev/local-ai-{i}",
+                    "titulo": f"dev/local-ai-{i}: Ferramenta IA local offline",
+                    "link": f"https://github.com/dev/local-ai-{i}",
+                    "score": f"💎 {800 + i}",
+                    "stars": str(800 + i),
+                    "stars_today": "0",
+                }
+                for i in range(1, 9)
+            ],
+        ]
+        chamadas = {"n": 0}
+
+        def fake_buscar(q, fonte, sort="stars", per_page=30, page=1, prefixo_score="⭐"):
+            idx = chamadas["n"]
+            chamadas["n"] += 1
+            return (lotes_api[idx], False) if idx < len(lotes_api) else ([], False)
+
+        st: dict = {"alpha_enviados": ["https://github.com/org/ja-visto", "org/ja-visto"], "alpha_hist": {}}
+
+        with (
+            patch.object(mod_alpha, "_coletar_github_trending", return_value=[tier1_repo]),
+            patch.object(mod_alpha, "_coletar_github_criado_hoje", return_value=[tier1_repo]),
+            patch.object(mod_alpha, "_coletar_github_apps_windows", return_value=[tier1_repo]),
+            patch.object(mod_alpha, "_coletar_github_novos_explodindo", return_value=[tier1_repo]),
+            patch.object(mod_alpha, "_coletar_hn", return_value=[]),
+            patch.object(mod_alpha, "_coletar_product_hunt", return_value=[]),
+            patch.object(mod_alpha, "_coletar_reddit_gringo", return_value=[]),
+            patch.object(mod_alpha, "_buscar_github_api", side_effect=fake_buscar),
+            patch.object(mod_alpha, "ask_ai", side_effect=lambda sys_p, usr_p, fallback="": fallback),
+        ):
+            r1 = mod_alpha.cacar_novidade_opensource(state=st, qtd=3)
+            self.assertIn("dev/video-tool-1", r1)
+            self.assertNotIn("org/ja-visto", r1)
+            self.assertNotIn("já viu todas", r1.lower())
+
+            r2 = mod_alpha.gerar_alpha_radar(state=st)
+            self.assertIn("ALPHA RADAR GRINGO", r2)
+            self.assertNotIn("dev/video-tool-1", r2)
+            self.assertNotIn("já viu todas", r2.lower())
+            self.assertGreater(st["alpha_cursor"]["idx"], 0)
+
+    def test_fallback_html_quando_api_limita(self) -> None:
+        from unittest.mock import patch
+        from obot import mod_alpha
+
+        st: dict = {"alpha_enviados": [], "alpha_hist": {}}
+        html_item = {
+            "fonte": "Tópico #windows",
+            "repo": "team/win-power-app",
+            "titulo": "team/win-power-app: Utilitário open-source Windows",
+            "link": "https://github.com/team/win-power-app",
+            "score": "⭐ 900 (tópico #windows)",
+            "stars": "900",
+            "stars_today": "0",
+        }
+        with (
+            patch.object(mod_alpha, "_buscar_github_api", return_value=([], True)),
+            patch.object(mod_alpha, "_coletar_github_trending", return_value=[]),
+            patch.object(mod_alpha, "_coletar_github_topic_html", return_value=[html_item]),
+        ):
+            achados = mod_alpha._explorar_github_profundo(set(), st, alvo_qtd=1)
+            self.assertEqual(len(achados), 1)
+            self.assertEqual(achados[0]["repo"], "team/win-power-app")
+
+    def test_padroes_etiquetagem_dicionario_e_toggle_telegram(self) -> None:
+        from obot.mod_padroes import etiquetar_padrao, expandir_termo_pt_en
+
+        # Expansão PT -> EN
+        exp = expandir_termo_pt_en("identidade digital")
+        self.assertIn("digital identity", exp)
+
+        # Destaque 🔴 TEM A VER e regra NEG (jogo Skull and Bones não dispara)
+        hit = etiquetar_padrao("OMS discute acordo pandêmico e identidade digital na ONU")
+        self.assertTrue(hit["vm"])
+        self.assertTrue(hit["temas"])
+        neg = etiquetar_padrao("Ubisoft anuncia novo trailer de gameplay de Skull and Bones para PS5")
+        self.assertFalse(neg["vm"])
+
+        # Toggle ligar/desligar no Telegram (⚙️ Config)
+        tg = FakeTG()
+        st: dict = {"chats": {}, "dossie": {}}
+        handle_update(
+            tg,
+            st,
+            {"message": {"chat": {"id": -100555, "type": "supergroup", "title": "Lab"}, "from": {"id": 551453458}, "text": "/ativar"}},
+        )
+        # Começa desligado -> menu não tem botão Radar Padrões e /padroes avisa que está desligado
+        kb_off = build_dynamic_menu(st, "-100555")
+        txts_off = [b["text"] for row in kb_off["inline_keyboard"] for b in row]
+        self.assertNotIn("👁️ Radar Padrões", txts_off)
+
+        handle_update(
+            tg,
+            st,
+            {"message": {"chat": {"id": -100555, "type": "supergroup", "title": "Lab"}, "from": {"id": 551453458}, "text": "/padroes"}},
+        )
+        self.assertIn("DESLIGADO", tg.msgs[-1][1])
+
+        # Liga via callback cfg:mod:padroes
+        handle_update(
+            tg,
+            st,
+            {
+                "callback_query": {
+                    "id": "cb_p1",
+                    "from": {"id": 551453458},
+                    "message": {"message_id": 50, "chat": {"id": -100555, "title": "Lab"}},
+                    "data": "cfg:mod:padroes",
+                }
+            },
+        )
+        self.assertIn("padroes", st["chats"]["-100555"]["modules"])
+        kb_on = build_dynamic_menu(st, "-100555")
+        txts_on = [b["text"] for row in kb_on["inline_keyboard"] for b in row]
+        self.assertIn("👁️ Radar Padrões", txts_on)
+        self.assertIn("🔍 Buscar Padrões", txts_on)
+
+        # Desliga alerta automático via cfg:padroes_auto
+        handle_update(
+            tg,
+            st,
+            {
+                "callback_query": {
+                    "id": "cb_p2",
+                    "from": {"id": 551453458},
+                    "message": {"message_id": 50, "chat": {"id": -100555, "title": "Lab"}},
+                    "data": "cfg:padroes_auto",
+                }
+            },
+        )
+        self.assertFalse(st["chats"]["-100555"]["padroes_auto"])
+
 
 if __name__ == "__main__":
     unittest.main()
