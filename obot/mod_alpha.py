@@ -130,23 +130,43 @@ def _coletar_reddit_gringo(limit: int = 4) -> list[dict[str, str]]:
     return out
 
 
-def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> str:
-    """Coleta projetos GitHub em explosão (Trending hoje + recém-criados + histórico de salto de estrelas),
-    Hacker News, Product Hunt e Reddit, explicando em português o que de fato fazem e se rodam local no PC sem gastar tokens."""
-    gh_trend = _coletar_github_trending(7)
-    gh_novos = _coletar_github_novos_explodindo(7)
-    outros = _coletar_hn(4) + _coletar_product_hunt(3) + _coletar_reddit_gringo(3)
+def _compativel_windows(titulo: str) -> bool:
+    """Descarta projetos exclusivos de macOS/iOS/Linux desktop (Wayland/Hyprland/SwiftUI/etc.)."""
+    t = norm(titulo)
+    bloquear = (
+        "macos only", "for macos", "mac app", "swiftui", "xcode", "ios app", "iphone only",
+        "android only", "hyprland", "waybar", "wayland only", "gnome extension", "kde plasma",
+        "nixos", "arch linux only", "linux kernel module",
+    )
+    return not any(b in t for b in bloquear)
 
-    # Deduplica por link e calcula salto de crescimento em relação ao histórico salvo no state
+
+def _md_para_html_simples(txt: str) -> str:
+    """Converte **negrito** do Markdown em <b>negrito</b> HTML limpo, sem asteriscos soltos."""
+    s = esc(txt)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"(?<!\*)\*([^*\n]{2,80})\*(?!\*)", r"<b>\1</b>", s)
+    return s
+
+
+def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> str:
+    """Coleta projetos INÉDITOS compatíveis com Windows em explosão no GitHub, HN, Product Hunt e Reddit."""
+    gh_trend = _coletar_github_trending(15)
+    gh_novos = _coletar_github_novos_explodindo(20)
+    outros = _coletar_hn(8) + _coletar_product_hunt(6) + _coletar_reddit_gringo(6)
+
     hist = state.setdefault("alpha_hist", {}) if state is not None else {}
+    ja_enviados = set(state.get("alpha_enviados") or []) if state is not None else set()
     itens: list[dict[str, str]] = []
     vistos: set[str] = set()
     for x in gh_trend + gh_novos + outros:
         lk = x.get("link", "")
+        repo = x.get("repo", "")
         if not lk or lk in vistos:
             continue
         vistos.add(lk)
-        repo = x.get("repo", "")
+        if not _compativel_windows(x.get("titulo", "")):
+            continue
         stars_now = int(x.get("stars") or 0)
         if repo and stars_now > 0:
             ant = int(hist.get(repo) or 0)
@@ -154,35 +174,60 @@ def gerar_alpha_radar(filtro: str = "", state: dict[str, Any] | None = None) -> 
                 salto = stars_now - ant
                 x["score"] = f"{x['score']} · 📈 salto +{salto} ({ant}→{stars_now})"
             hist[repo] = stars_now
+        # Nunca repete projeto/link que já foi mostrado antes!
+        if lk in ja_enviados or (repo and repo in ja_enviados):
+            continue
         itens.append(x)
-    if state is not None and len(hist) > 200:
-        for k in list(hist)[:-200]:
+    if state is not None and len(hist) > 300:
+        for k in list(hist)[:-300]:
             hist.pop(k, None)
 
     if not itens:
-        return "🔥 <b>Alpha Radar Gringo</b>\nNão consegui consultar as fontes gringas agora. Tente novamente em instantes."
+        return "🔥 <b>Alpha Radar Gringo (Windows)</b>\nVocê já viu todas as novidades inéditas de hoje! Assim que surgirem projetos novos explodindo, eu trago aqui."
     if filtro:
         nf = norm(filtro)
         filtrados = [x for x in itens if nf in norm(x["titulo"])]
         if filtrados:
             itens = filtrados
 
-    lista_bruta = "\n".join(f"- [{x['fonte']} | {x['score']}] {x['titulo']} ({x['link']})" for x in itens[:18])
+    selecionados = itens[:14]
+    lista_bruta = "\n".join(f"- [{x['fonte']} | {x['score']}] {x['titulo']} ({x['link']})" for x in selecionados)
     curadoria = ask_ai(
-        "Você é o curador do ALPHA RADAR GRINGO (caçador de projetos open-source e ferramentas que estão explodindo antes de virar notícia no Brasil). "
-        "PRIORIZE projetos reais do GitHub que podem ser instalados localmente no PC SEM gastar tokens pagos (apps desktop, IA local, edição de vídeo/áudio, automação, produtividade) e projetos recém-criados com forte aceleração de estrelas.\n"
-        "Escolha os 5 MELHORES da lista abaixo e entregue em português do Brasil claro e prático:\n"
-        "Para cada um dos 5:\n"
-        "🔥 Nome do Projeto (Fonte · Estrelas/Crescimento exato da lista)\n"
-        "💻 Local no PC sem tokens? [Sim (local/grátis) / Híbrido / Web]\n"
-        "📦 O que faz de verdade: [2 frases simples e concretas explicando pra que serve na prática, sem jargão vazio].\n"
-        "Não invente números nem projetos fora da lista.",
-        f"Filtro do usuário: {filtro or 'programas úteis para instalar no PC sem gastar tokens + projetos recentes explodindo no GitHub'}\n\nItens coletados:\n{lista_bruta}",
-        fallback="\n".join(f"• [{x['fonte']} | {x['score']}] {x['titulo']}" for x in itens[:5]),
+        "Você é o curador do ALPHA RADAR GRINGO (caçador de projetos open-source inéditos explodindo antes de chegar no Brasil).\n"
+        "REGRAS OBRIGATÓRIAS:\n"
+        "1) Escolha SOMENTE projetos que funcionem no WINDOWS (apps Windows, multiplataforma Python/Node/Rust/Go/Electron/Web). Descarte qualquer coisa só de Mac/iOS/Linux.\n"
+        "2) PRIORIZE programas reais que podem ser instalados localmente no PC SEM gastar tokens pagos e projetos recém-criados com forte crescimento de estrelas.\n"
+        "3) Selecione os 5 MELHORES da lista abaixo e entregue em português do Brasil claro e prático (sem asteriscos soltos):\n"
+        "🔥 Nome do Projeto (Fonte · Estrelas/Crescimento exato)\n"
+        "🪟 Windows / Local sem tokens? [Sim, roda no Windows sem tokens / Híbrido / Web]\n"
+        "📦 O que faz de verdade: [2 frases simples e concretas explicando pra que serve na prática].\n"
+        "Não invente projetos nem números fora da lista.",
+        f"Filtro do usuário: {filtro or 'programas úteis para Windows sem gastar tokens + projetos inéditos explodindo no GitHub'}\n\nItens inéditos coletados:\n{lista_bruta}",
+        fallback="\n".join(f"• [{x['fonte']} | {x['score']}] {x['titulo']}" for x in selecionados[:5]),
     )
-    links = "\n".join(f'• <a href="{esc(x["link"])}">{esc(x["titulo"][:75])}</a> <i>({esc(x["score"])})</i>' for x in itens[:7])
-    cab = f"🔥 <b>ALPHA RADAR GRINGO · GitHub & Tech</b>" + (f" · <i>{esc(filtro)}</i>" if filtro else "")
-    return f"{cab}\n<i>(Projetos reais explodindo lá fora · foco em PC local sem gastar tokens)</i>\n\n{esc(curadoria)}\n\n🔗 <b>Links diretos:</b>\n{links}"
+    # Marca os itens mostrados/selecionados como já enviados para NUNCA repetir
+    if state is not None:
+        env_list = list(state.get("alpha_enviados") or [])
+        cur_low = curadoria.lower()
+        marcados = 0
+        for x in selecionados:
+            repo_short = (x.get("repo") or "").split("/")[-1].lower()
+            tit_tok = (x.get("titulo") or "").split(":")[0].strip().lower()
+            if (repo_short and repo_short in cur_low) or (tit_tok and tit_tok in cur_low):
+                env_list.append(x["link"])
+                if x.get("repo"):
+                    env_list.append(x["repo"])
+                marcados += 1
+        if marcados == 0:
+            for x in selecionados[:5]:
+                env_list.append(x["link"])
+                if x.get("repo"):
+                    env_list.append(x["repo"])
+        state["alpha_enviados"] = list(dict.fromkeys(env_list))[-500:]
+
+    links = "\n".join(f'• <a href="{esc(x["link"])}">{esc(x["titulo"][:75])}</a> <i>({esc(x["score"])})</i>' for x in selecionados[:6])
+    cab = f"🔥 <b>ALPHA RADAR GRINGO · Windows & Open-Source</b>" + (f" · <i>{esc(filtro)}</i>" if filtro else "")
+    return f"{cab}\n<i>(100% inéditos · compatíveis com Windows · foco em uso local sem tokens)</i>\n\n{_md_para_html_simples(curadoria)}\n\n🔗 <b>Links diretos:</b>\n{links}"
 
 
 # ==================== 2. CONSELHO DE 3 ESPECIALISTAS (LLM COUNCIL) ====================
