@@ -563,6 +563,11 @@ def handle_update(tg, state: dict[str, Any], upd: dict[str, Any]) -> None:
 
     if cmd in ("/cerebro", "/lembrar", "/memoria") or acao == "cerebro":
         perg = (resto if cmd in ("/cerebro", "/lembrar", "/memoria") else texto).strip()
+        if re.match(r"^https?://\S+$", perg, re.I):
+            tg.send_message(chat_id, "🧠 Guardando esse link no seu <b>Segundo Cérebro</b> e lendo o conteúdo…", touch_menu=False)
+            tit_l, txt_l, _ = extrair_pagina_completa(perg)
+            _oferecer_opcoes_conteudo(tg, chat_id, ch, tit_l or perg[:80], txt_l or perg, link=perg, origem="link")
+            return
         tg.send_message(chat_id, consultar_cerebro(ch, perg) if perg else "🧠 Pergunte algo: <code>/cerebro qual vídeo falava sobre...</code>")
         return
 
