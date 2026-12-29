@@ -1,5 +1,5 @@
 {
-  "last_update_id": 831740598,
+  "last_update_id": 831740599,
   "chats": {
     "551453458": {
       "autorizado": true,
@@ -673,7 +673,7 @@
         ]
       },
       "aguardando": {
-        "551453458": "investigar"
+        "551453458": "conselho"
       },
       "ultimos_textos": {
         "cf5a80db": "🔎 <b>CAÇADOR GITHUB & OPEN-SOURCE</b>\n<i>(100% inéditos · sem repetição · exploração contínua no GitHub)</i>\n\n🔥 hacksider/Deep-Live-Cam · 🏷️ [VÍDEO] (⭐ 102,632 +2,782 · Tendência: 🔥 EXPLODINDO)  \n🪟 Windows: ✅ Sim · 🖥️ Interface: App com janela · 💰 Sem tokens: ✅ Sim  \n📦 Deep-Live-Cam troca faces em tempo real usando apenas uma imagem, gerando deepfakes de vídeo com um clique. Funciona localmente, sem necessidade de chaves de API ou conexão online.\n\n🔗 <b>Abrir no GitHub:</b>\n• <a href=\"https://github.com/hacksider/Deep-Live-Cam\">hacksider/Deep-Live-Cam</a> <i>(⭐ 102,632 (+2,782 na semana) · 📈 salto +8 (102624→102632))</i>",
@@ -715,7 +715,7 @@
       "ui_msg_ids": {
         "opcoes": 460,
         "vigias": 835,
-        "prompt": 841
+        "prompt": 1036
       },
       "cerebro": [
         {
@@ -1318,7 +1318,7 @@
     ]
   },
   "menu_ids": {
-    "551453458": 1035
+    "551453458": 1037
   },
   "alpha_hist": {
     "mattpocock/skills": 356550,
